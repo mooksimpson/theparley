@@ -436,7 +436,7 @@ function fadeTo(name,ts=1){
   if(current===a)return; a.reset().fadeIn(.25).play(); if(current)current.fadeOut(.25); current=a;
 }
 function reach(){
-  if(!acts.reach||reaching)return; reaching=true; if(!flyMode&&!paintMode)grabCamT=1.8;
+  if(!acts.reach||reaching)return; reaching=true; if(!flyMode&&!paintMode&&!grabCamSeen){grabCamT=1.8;grabCamSeen=true}
   const a=acts.reach; a.reset(); a.setLoop(THREE.LoopOnce,1); a.clampWhenFinished=true; a.timeScale=1.2;
   a.fadeIn(.15).play(); if(current)current.fadeOut(.15); current=a;
   tryBite();
@@ -758,7 +758,7 @@ let noI=0;
 function tryBite(){const f=fwdOf(crab);
   // a horse in the way: it won't be eaten, and says so
   for(const h of horses){if(Math.hypot(h.x-(crab.position.x+f.x*1.6),h.z-(crab.position.z+f.z*1.6))<2.8){horseRefuses(h);return}}
-setTimeout(()=>biteAt(crab.position.x+f.x*1.4,crab.position.z+f.z*1.4,'me',crab.position.y+1.1),700)}
+setTimeout(()=>{const bx=crab.position.x+f.x*1.4,bz=crab.position.z+f.z*1.4,by=crab.position.y+1.1;if(biteAt(bx,bz,'me',by))chew(bx,by,bz,1,3)},700)}
 
 // ---------- horses, ported from the Heidelberg game: a static mesh given a skeleton, then grazed and walked by hand ----------
 const HORSE={geo:null,map:null,bones:null}, horses=[];
@@ -847,7 +847,7 @@ function updateHerd(dt){
   if(herd.s>=PATH.length*2-12&&giant&&giant.alive&&!giantDone)for(const m of herd.members){if(m.target!==giant){m.state='eat';m.target=giant;m.eatFor=1e9;m.nextBite=1+Math.random()*2}}
   const A=pathAt(herd.s), D=pathDir(herd.s), Lt=new THREE.Vector2(-D.y,D.x);
   herd.members.forEach((m,i)=>{
-    if(m.pb&&simT>=m.pb.t){if(m.pb.mouse)biteMouse(m.pb.x,m.pb.z,m.pb.y,'herd');else biteAt(m.pb.x,m.pb.z,'herd',m.pb.y);m.pb=null}
+    if(m.pb&&simT>=m.pb.t){if(m.pb.mouse)biteMouse(m.pb.x,m.pb.z,m.pb.y,'herd');else biteAt(m.pb.x,m.pb.z,'herd',m.pb.y);if(TIME_K[tIdx]===1)chew(m.pb.x,m.pb.y,m.pb.z,.35,2.5);m.pb=null}
     if(m.state==='ring'&&gMouse&&!theEndPending){m.state='mouse';m.mA=Math.random()*6.283;m.nextBite=1+Math.random()*4}
     // the second herd holds back over the far hill until the first is nearly at the giant, then comes in
     if(m.state==='wait'){if(giantDone){m.state='ring';m.ringA=i/herd.members.length*Math.PI*2}
@@ -1445,7 +1445,7 @@ function updateTrail(dt,emit,speed){
   trGeo.attributes.position.needsUpdate=true; trGeo.attributes.aLife.needsUpdate=true; trGeo.attributes.aSize.needsUpdate=true;
 }
 // ---------- smart follow camera: swings in behind you when you move, pulls back when you fly or climb, hands over while you drag ----------
-let grabCamT=0, follow=true, camUser=false, camLast=-10, camBase=camera.position.distanceTo(controls.target), camLook=0, camDiveLift=0;
+let grabCamT=0, grabCamSeen=false, follow=true, camUser=false, camLast=-10, camBase=camera.position.distanceTo(controls.target), camLook=0, camDiveLift=0;
 const _sph=new THREE.Spherical(), _off=new THREE.Vector3();
 const camMode=()=>flyMode?1.55:(crab.position.y-H(crab.position.x,crab.position.z)>2.5?1.35:1);
 controls.addEventListener('start',()=>{camUser=true});
@@ -1525,8 +1525,8 @@ let wind=null; const hops=[], nbirds=[], bisonSnd=[];
 for(let i=0;i<6;i++){const o=new THREE.Object3D();scene.add(o);const a=posAudio(2.5,1.6);o.add(a);hops.push({o,a,seeded:false})}
 for(let i=0;i<3;i++){const o=new THREE.Object3D();scene.add(o);const a=posAudio(14,1);o.add(a);nbirds.push({o,a,tm:3+Math.random()*8})}
 function addBisonSounds(){
-  for(const b of buffalo){if(!b.alive)continue;const big=b.k>1,a=posAudio(big?30:3,big?1:1.4),o=new THREE.Object3D();
-    o.position.set(0,big?11:1.4,big?11:1.1); b.g.add(o); o.add(a); bisonSnd.push({b,a,big,tm:big?2+Math.random()*4:6+Math.random()*20})}}
+  for(const b of buffalo){if(!b.alive)continue;const big=b.k>1,a=posAudio(big?30:4.5,big?1:1.3),o=new THREE.Object3D();
+    o.position.set(0,big?11:1.4,big?11:1.1); b.g.add(o); o.add(a); bisonSnd.push({b,a,big,tm:big?2+Math.random()*4:2+Math.random()*10})}}
 function updateSound(dt){
   if(!audioStarted||AC.state!=='running')return;
   const day=sstep(-.06,.15,sunDir.y), night=sstep(.0,-.12,sunDir.y);
@@ -1535,15 +1535,26 @@ function updateSound(dt){
     if(!h.seeded||h.o.position.distanceTo(crab.position)>30){const a=Math.random()*6.28,r=5+Math.random()*17,x=crab.position.x+Math.cos(a)*r,z=crab.position.z+Math.sin(a)*r;h.o.position.set(x,H(x,z)+.3,z);h.seeded=true}
     if(!h.a.isPlaying){h.a.setBuffer(ABUF.hop);h.a.setLoop(true);h.a.offset=Math.random()*20;h.a.setPlaybackRate(.9+Math.random()*.22);h.a.play()}
     h.a.gain.gain.setTargetAtTime(.75*day,AC.currentTime,.4)}
-  for(const n of nbirds){n.tm-=dt;if(n.tm>0||!ABUF.bird)continue;n.tm=7+Math.random()*14;if(night<.3)continue;
+  for(const n of nbirds){n.tm-=dt;if(n.tm>0||!ABUF.bird)continue;n.tm=14+Math.random()*28;if(night<.3)continue;
     const a=Math.random()*6.28,r=25+Math.random()*45,x=crab.position.x+Math.cos(a)*r,z=crab.position.z+Math.sin(a)*r;n.o.position.set(x,H(x,z)+2+Math.random()*4,z);
     playSeg(n.a,ABUF.bird,Math.random()*15,4.5+Math.random()*2.5,.9*night,.95+Math.random()*.1)}
   for(const s of bisonSnd){s.tm-=dt;if(s.tm>0)continue;
     if(!s.b.alive||(s.big&&giantDone)||(!s.big&&s.b.done)){if(s.a.isPlaying)s.a.stop();s.tm=1e9;continue}
     if(s.big){if(Math.random()<.72){playSeg(s.a,ABUF.huff,0,3.6,2.4,.55+Math.random()*.12);s.tm=4+Math.random()*5}else{playSeg(s.a,ABUF.bellow,Math.random()*24,5+Math.random()*2,2.2,.62+Math.random()*.08);s.tm=8+Math.random()*10}}
-    else{if(Math.random()<.6){playSeg(s.a,ABUF.huff,0,3.6,.5,.95+Math.random()*.15)}else{playSeg(s.a,ABUF.bellow,Math.random()*24,4+Math.random()*2,.42,.95+Math.random()*.12)}s.tm=12+Math.random()*25}}
+    else{if(Math.random()<.6){playSeg(s.a,ABUF.huff,0,3.6,.7,.95+Math.random()*.15)}else{playSeg(s.a,ABUF.bellow,Math.random()*24,4+Math.random()*2,.6,.95+Math.random()*.12)}s.tm=7+Math.random()*11}}
   updateChant();
 }
+// chewing, synthesised: a few wet, crunchy chomps; a small pool of placed sounds shared by you and the herd
+let chewBufs=null, chewI=0; const chewPool=[];
+function makeChew(){const sr=AC.sampleRate,out=[];for(let v=0;v<4;v++){const len=Math.floor(sr*1.15),b=AC.createBuffer(1,len,sr),d=b.getChannelData(0);let lp=0;
+  const n=3+v%3;let t=.04;for(let c=0;c<n;c++){const t0=Math.floor(sr*t),dur=Math.floor(sr*(.07+Math.random()*.06)),f=80+Math.random()*60;t+=.17+Math.random()*.09;
+    for(let i=0;i<dur&&t0+i<len;i++){const e=Math.sin(Math.PI*i/dur)**1.4,nz=Math.random()*2-1;lp+=(nz-lp)*(.25+.2*Math.random());
+      d[t0+i]+=(lp*.8*(Math.random()<.25?1.5:1)+Math.sin(2*Math.PI*f*i/sr)*.55*Math.exp(-i/(sr*.035)))*e*.55}}
+  out.push(b)}return out}
+function chew(x,y,z,vol,ref){if(!audioStarted||AC.state!=='running')return;if(!chewBufs)chewBufs=makeChew();
+  if(chewPool.length<6){const o=new THREE.Object3D();scene.add(o);const a=new THREE.PositionalAudio(listener);a.setDistanceModel('inverse');a.setRolloffFactor(1.3);o.add(a);chewPool.push({o,a})}
+  const c=chewPool[chewI++%chewPool.length];c.o.position.set(x,y,z);c.a.setRefDistance(ref);if(c.a.isPlaying)c.a.stop();
+  c.a.setBuffer(chewBufs[Math.floor(Math.random()*chewBufs.length)]);c.a.setPlaybackRate(.9+Math.random()*.25);c.a.setLoop(false);c.a.gain.gain.value=vol;c.a.play()}
 // the herd's low chant, synthesised: detuned low voices through an "mm" to "oh" vowel, pulsing phrase by phrase, placed at the giant
 let chant=null;
 function startChant(){if(chant)return;const o=new THREE.Object3D();o.position.set(giant.x,H(giant.x,giant.z)+1.5,giant.z);scene.add(o);
