@@ -115,7 +115,7 @@ body.pad #label .k{display:block}
   <p class="intro">Mook Simpson. A MouseCrab at large in the painting's prairie.</p>
   <div class="meter" id="meter"><span>Meat-o-Meter</span><i><b id="meatbar"></b></i></div>
   <p id="bstat" class="intro"></p>
-  <p class="k intro"><span class="kbk">W / S walk &middot; A / D turn &middot; Shift scuttle &middot; G grab and bite &middot; Space jump, again to glide &middot; F fly (look where you want to go and press W, A/D slide, Space climbs, Z sinks, Shift fast) &middot; V auto camera on/off &middot; P paint scene &middot; M sound &middot; [ ] time dial &middot; drag to look, scroll to zoom</span><span class="padk">Left stick walk and turn &middot; right stick look &middot; A jump, again in the air to glide &middot; X grab and bite &middot; LB, RB, LT, RT or left stick click scuttle &middot; Y fly (look where you want to go and push forward, A climbs, B sinks, Y again to land) &middot; View paint scene &middot; right stick click auto camera &middot; Start hide this help &middot; D-pad moves between the on-screen buttons, A presses the highlighted one &middot; B closes a card</span></p>
+  <p class="k intro"><span class="kbk">W / S walk &middot; A / D turn &middot; Shift scuttle &middot; G grab and bite &middot; Space jump, again to glide &middot; F fly (look where you want to go and press W, A/D turn, Space climbs, Z sinks, Shift fast) &middot; V auto camera on/off &middot; P paint scene &middot; M sound &middot; [ ] time dial &middot; drag to look, scroll to zoom</span><span class="padk">Left stick walk and turn &middot; right stick look &middot; A jump, again in the air to glide &middot; X grab and bite &middot; LB, RB, LT, RT or left stick click scuttle &middot; Y fly (look where you want to go and push forward, A climbs, B sinks, Y again to land) &middot; View paint scene &middot; right stick click auto camera &middot; Start hide this help &middot; D-pad moves between the on-screen buttons, A presses the highlighted one &middot; B closes a card</span></p>
 </div>
 <style>
 .meter{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:600}
@@ -169,7 +169,7 @@ body.ending .bubble,body.ending #prompt{display:none}
 .galItem{display:grid;gap:4px;padding:0;background:none;border:0;text-align:left;font:500 13px "Cormorant Garamond",Georgia,serif;color:var(--ink);cursor:zoom-in}.galItem img{width:100%;display:block;box-shadow:0 3px 10px rgba(40,25,10,.3)}
 #galView{position:fixed;inset:0;background:rgba(30,20,12,.82);display:grid;place-items:center;padding:24px;z-index:30;cursor:zoom-out}#galView img{max-width:100%;max-height:100%;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 </style>
-<div id="fly"><span class="kb">Flying: drag to look where you want to go, then W forward, S back, A/D sideways. Space climbs, Z sinks, Shift fast. F to land.</span><span class="tc">Flying: drag to look where you want to go, push the stick to go. Hold climb or sink. Tap Flying to land.</span></div>
+<div id="fly"><span class="kb">Flying: drag to look where you want to go, then W forward, S back, A/D turn. Space climbs, Z sinks, Shift fast. F to land.</span><span class="tc">Flying: drag to look where you want to go, push the stick to go. Hold climb or sink. Tap Flying to land.</span></div>
 <div id="stick" aria-label="Move: push up to walk, left and right to turn"><b class="n">W</b><b class="s">S</b><b class="w">A</b><b class="e">D</b><div id="nub"></div></div>
 <div id="rpad">
   <button class="big" id="bJump" data-k="Space" aria-label="Jump, or power when flying">jump</button>
@@ -436,7 +436,7 @@ function fadeTo(name,ts=1){
   if(current===a)return; a.reset().fadeIn(.25).play(); if(current)current.fadeOut(.25); current=a;
 }
 function reach(){
-  if(!acts.reach||reaching)return; reaching=true;
+  if(!acts.reach||reaching)return; reaching=true; if(!flyMode&&!paintMode)grabCamT=1.8;
   const a=acts.reach; a.reset(); a.setLoop(THREE.LoopOnce,1); a.clampWhenFinished=true; a.timeScale=1.2;
   a.fadeIn(.15).play(); if(current)current.fadeOut(.15); current=a;
   tryBite();
@@ -744,7 +744,12 @@ function biteAt(x,z,who,y){
   else if(who==='me')statLine('Chomp.');
   return true;
 }
-function tryBite(){const f=fwdOf(crab);setTimeout(()=>biteAt(crab.position.x+f.x*1.4,crab.position.z+f.z*1.4,'me',crab.position.y+1.1),700)}
+const HORSE_NO=["Keep walking, fella.","Nope.","\u201CTake This Job and Shove It\u201D","\u201CWalk On By\u201D","\u201CI Walk the Line\u201D","\u201CMama Tried\u201D","\u201CDon't Come Home A-Drinkin'\u201D","\u201CRing of Fire\u201D","\u201CFriends in Low Places\u201D","\u201CHe Stopped Loving Her Today\u201D","\u201COh, Lonesome Me\u201D","\u201CCrazy\u201D","\u201CStand by Your Man\u201D","Keep walking, fella.","Nope."];
+let noI=0;
+function tryBite(){const f=fwdOf(crab);
+  // a horse in the way: it won't be eaten, and says so
+  for(const h of horses){if(Math.hypot(h.x-(crab.position.x+f.x*1.6),h.z-(crab.position.z+f.z*1.6))<2.8){say(h,HORSE_NO[noI++%HORSE_NO.length],3.2);h.face=true;h.st='look';h.tm=Math.max(h.tm,4);h.nextSay=clock.elapsedTime+8;return}}
+setTimeout(()=>biteAt(crab.position.x+f.x*1.4,crab.position.z+f.z*1.4,'me',crab.position.y+1.1),700)}
 
 // ---------- horses, ported from the Heidelberg game: a static mesh given a skeleton, then grazed and walked by hand ----------
 const HORSE={geo:null,map:null,bones:null}, horses=[];
@@ -1423,16 +1428,21 @@ function updateTrail(dt,emit,speed){
   trGeo.attributes.position.needsUpdate=true; trGeo.attributes.aLife.needsUpdate=true; trGeo.attributes.aSize.needsUpdate=true;
 }
 // ---------- smart follow camera: swings in behind you when you move, pulls back when you fly or climb, hands over while you drag ----------
-let follow=true, camUser=false, camLast=-10, camBase=camera.position.distanceTo(controls.target), camLook=0, camDiveLift=0;
+let grabCamT=0, follow=true, camUser=false, camLast=-10, camBase=camera.position.distanceTo(controls.target), camLook=0, camDiveLift=0;
 const _sph=new THREE.Spherical(), _off=new THREE.Vector3();
 const camMode=()=>flyMode?1.55:(crab.position.y-H(crab.position.x,crab.position.z)>2.5?1.35:1);
 controls.addEventListener('start',()=>{camUser=true});
 controls.addEventListener('end',()=>{camUser=false;camLast=clock.elapsedTime;camBase=THREE.MathUtils.clamp(camera.position.distanceTo(controls.target)/camMode(),3.5,30)});
 function updateCamera(dt,T,moving,nightAmt){
   const sy=Math.sin(crab.rotation.y),cy=Math.cos(crab.rotation.y);
-  camLook+=((moving?(flyMode?4:2.2):0)-camLook)*Math.min(1,dt*1.5);
+  camLook+=((moving&&!flyMode?2.2:0)-camLook)*Math.min(1,dt*1.5);
   controls.target.set(crab.position.x+sy*camLook,crab.position.y+1.7+nightAmt*1.2,crab.position.z+cy*camLook);
-  if(follow&&!camUser&&T-camLast>2.2&&!flyMode){
+  if(grabCamT>0&&!flyMode&&!paintMode){ // side-on view of the pincers at work, from whichever side the camera's already on
+    grabCamT-=dt; const rx=-cy, rz=sy, side=Math.sign((camera.position.x-crab.position.x)*rx+(camera.position.z-crab.position.z)*rz)||1;
+    _off.set(crab.position.x+rx*side*5.6+sy*2.6,crab.position.y+2.4,crab.position.z+rz*side*5.6+cy*2.6);
+    camera.position.lerp(_off,1-Math.exp(-dt*4.5)); controls.target.set(crab.position.x+sy*1.3,crab.position.y+.9,crab.position.z+cy*1.3);
+    if(grabCamT<=0)camLast=T-1.4}
+  else if(follow&&!camUser&&T-camLast>2.2&&!flyMode){
     _off.copy(camera.position).sub(controls.target); _sph.setFromVector3(_off);
     if(moving){let dth=(crab.rotation.y+Math.PI)-_sph.theta; dth=Math.atan2(Math.sin(dth),Math.cos(dth)); _sph.theta+=dth*Math.min(1,dt*(flyMode?2.4:1.4))}
     camDiveLift+=((flyMode?THREE.MathUtils.clamp(-flyVy/14,-1,1)*.18:0)-camDiveLift)*Math.min(1,dt*2);
@@ -1546,13 +1556,17 @@ function setTime(i){tIdx=Math.max(0,Math.min(TIME_K.length-1,i)); $('knobFace').
  const pick=e=>{const r=kn.getBoundingClientRect(),a=Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI;
    let best=0,bd=1e9;TANG.forEach((t,i)=>{const d=Math.abs(a-t)-(i===5?11:0);if(d<bd){bd=d;best=i}});setTime(best)};
  let drag=false;
- kn.addEventListener('pointerdown',e=>{drag=true;kn.setPointerCapture(e.pointerId);kn.style.cursor='grabbing';e.preventDefault()});
- kn.addEventListener('pointermove',e=>{if(drag)pick(e)});
- kn.addEventListener('pointerup',()=>{drag=false;kn.style.cursor='grab'});
+ let dx0=0,dy0=0,moved=false;
+ kn.addEventListener('pointerdown',e=>{drag=true;moved=false;dx0=e.clientX;dy0=e.clientY;kn.setPointerCapture(e.pointerId);kn.style.cursor='grabbing';e.preventDefault()});
+ // only a deliberate drag turns it (a click or a brush past it does nothing)
+ kn.addEventListener('pointermove',e=>{if(!drag)return;if(!moved&&Math.hypot(e.clientX-dx0,e.clientY-dy0)<8)return;moved=true;pick(e)});
+ kn.addEventListener('pointerup',()=>{drag=false;kn.style.cursor='grab';kn.blur()});
  kn.addEventListener('dblclick',()=>setTime(5));
  kn.addEventListener('wheel',e=>{e.preventDefault();setTime(tIdx+(e.deltaY<0?1:-1))},{passive:false});
- kn.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowUp'){setTime(tIdx+1);e.preventDefault();e.stopPropagation()}if(e.key==='ArrowLeft'||e.key==='ArrowDown'){setTime(tIdx-1);e.preventDefault();e.stopPropagation()}});
+ // arrow keys only when the knob was reached with Tab, so walking with the arrows never touches the time
+ kn.addEventListener('keydown',e=>{if(!kn.matches(':focus-visible'))return;if(e.key==='ArrowRight'||e.key==='ArrowUp'){setTime(tIdx+1);e.preventDefault();e.stopPropagation()}if(e.key==='ArrowLeft'||e.key==='ArrowDown'){setTime(tIdx-1);e.preventDefault();e.stopPropagation()}});
  setTime(5)}
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&e.detail>0)b.blur()},true);
 addEventListener('keydown',e=>{if(e.code==='BracketLeft')setTime(tIdx-1);if(e.code==='BracketRight')setTime(tIdx+1)});
 const _bi=x=>x===giant?-2:x?buffalo.indexOf(x):-1;
 function snap(){
@@ -1607,7 +1621,9 @@ renderer.setAnimationLoop(()=>{
     // flying as in the Heidelberg game: forward goes where you're looking, pitch included; Space climbs, Z sinks; Shift fast.
     // (third person: the look pitch is the camera's, lifted 0.3 so the usual over-the-shoulder view flies level)
     camera.getWorldDirection(_fd); const pitch=THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(_fd.y,-1,1))+.3,-1.2,1.1);
-    const hl=Math.hypot(_fd.x,_fd.z)||1, fx=_fd.x/hl, fz=_fd.z/hl, rX=-fz, rZ=fx, mz=f, mx=-t;
+    // A/D (or the touch stick) turn the view and the crab with it; a controller's left stick slides sideways as in Heidelberg
+    const steer=padStick.mag>0?0:t; if(steer){_off.copy(camera.position).sub(controls.target);_sph.setFromVector3(_off);_sph.theta+=steer*1.8*dt;_off.setFromSpherical(_sph);camera.position.copy(controls.target).add(_off);camera.lookAt(controls.target);camera.getWorldDirection(_fd)}
+    const hl=Math.hypot(_fd.x,_fd.z)||1, fx=_fd.x/hl, fz=_fd.z/hl, rX=-fz, rZ=fx, mz=f, mx=padStick.mag>0?-t:0;
     const mag=padStick.mag>0?padStick.mag:Math.min(1,Math.hypot(mx,mz)), fs=(run?70:28)*Math.min(1,mag), cp=Math.cos(pitch);
     crab.position.x+=(fx*mz*cp+rX*mx)*fs*dt; crab.position.z+=(fz*mz*cp+rZ*mx)*fs*dt; crab.position.y+=Math.sin(pitch)*mz*fs*dt;
     const up=keys.Space?1:0, down=keys.KeyZ?1:0, vs=(run?40:16); crab.position.y+=(up-down)*vs*dt; vy=0;
