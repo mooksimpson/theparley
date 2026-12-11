@@ -91,6 +91,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--haze);font:15px/
 #startBox ul{list-style:none;margin:0;padding:0;font-size:17px;line-height:1.6}
 #startBox .xb{margin-top:14px;font-size:15px;font-style:italic;opacity:.85;text-align:left}
 .padk{display:none}body.pad .padk{display:inline}body.pad .kbk{display:none}
+button.padFocus{outline:3px solid #ffd76a;outline-offset:3px;box-shadow:0 0 0 6px rgba(255,215,106,.35)}
+#aimDot{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,250,235,.85);box-shadow:0 0 0 1.5px rgba(40,30,20,.5);pointer-events:none;display:none;z-index:15}
+body.pad #aimDot{display:block}body.ending #aimDot{display:none}
 #startBox ul.padk{display:none}body.pad #startBox ul.padk{display:block}
 body.pad #label .k{display:block}
 #stick{position:fixed;left:max(22px,3vw);bottom:max(22px,3vw);width:150px;height:150px;border-radius:50%;display:none;touch-action:none;user-select:none;-webkit-user-select:none;
@@ -112,7 +115,7 @@ body.pad #label .k{display:block}
   <p class="intro">Mook Simpson. A MouseCrab at large in the painting's prairie.</p>
   <div class="meter" id="meter"><span>Meat-o-Meter</span><i><b id="meatbar"></b></i></div>
   <p id="bstat" class="intro"></p>
-  <p class="k intro"><span class="kbk">W / S walk &middot; A / D turn &middot; Shift scuttle &middot; G grab and bite &middot; Space jump, again to glide &middot; F fly (W/Up nose down, S/Down nose up, A/D bank, Space power, Shift boost) &middot; V auto camera on/off &middot; P paint scene &middot; M sound &middot; [ ] time dial &middot; drag to look, scroll to zoom</span><span class="padk">Left stick walk and turn &middot; right stick look &middot; A jump, again in the air to glide &middot; X grab and bite &middot; B or RT scuttle &middot; Y fly (A power, Y again to land) &middot; LB paint scene &middot; D-pad left/right time &middot; View sound &middot; right stick click auto camera &middot; Start hide this help</span></p>
+  <p class="k intro"><span class="kbk">W / S walk &middot; A / D turn &middot; Shift scuttle &middot; G grab and bite &middot; Space jump, again to glide &middot; F fly (look where you want to go and press W, A/D slide, Space climbs, Z sinks, Shift fast) &middot; V auto camera on/off &middot; P paint scene &middot; M sound &middot; [ ] time dial &middot; drag to look, scroll to zoom</span><span class="padk">Left stick walk and turn &middot; right stick look &middot; A jump, again in the air to glide &middot; X grab and bite &middot; LB, RB, LT, RT or left stick click scuttle &middot; Y fly (look where you want to go and push forward, A climbs, B sinks, Y again to land) &middot; View paint scene &middot; right stick click auto camera &middot; Start hide this help &middot; D-pad moves between the on-screen buttons, A presses the highlighted one &middot; B closes a card</span></p>
 </div>
 <style>
 .meter{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:600}
@@ -161,13 +164,13 @@ body.ending #label,body.ending #tools,body.ending #stick,body.ending #rpad,body.
 .galItem{display:grid;gap:4px;padding:0;background:none;border:0;text-align:left;font:500 13px "Cormorant Garamond",Georgia,serif;color:var(--ink);cursor:zoom-in}.galItem img{width:100%;display:block;box-shadow:0 3px 10px rgba(40,25,10,.3)}
 #galView{position:fixed;inset:0;background:rgba(30,20,12,.82);display:grid;place-items:center;padding:24px;z-index:30;cursor:zoom-out}#galView img{max-width:100%;max-height:100%;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 </style>
-<div id="fly"><span class="kb">Flying: W or Up noses down, S or Down noses up, A/D bank, hold Space for power (let go to brake), Shift for more. Dives pick up speed. F to land.</span><span class="tc">Flying: stick up to dive, down to climb, hold power to go, boost for more.</span></div>
+<div id="fly"><span class="kb">Flying: drag to look where you want to go, then W forward, S back, A/D sideways. Space climbs, Z sinks, Shift fast. F to land.</span><span class="tc">Flying: drag to look where you want to go, push the stick to go. Hold climb or sink. Tap Flying to land.</span></div>
 <div id="stick" aria-label="Move: push up to walk, left and right to turn"><b class="n">W</b><b class="s">S</b><b class="w">A</b><b class="e">D</b><div id="nub"></div></div>
 <div id="rpad">
   <button class="big" id="bJump" data-k="Space" aria-label="Jump, or power when flying">jump</button>
   <button class="bst" data-k="ShiftLeft" aria-label="Scuttle, or boost when flying">boost</button>
   <button class="grb" data-k="KeyG" aria-label="Grab and bite">grab</button>
-  <button class="fly" id="bFly" data-act="fly" aria-label="Fly or land">fly</button>
+  <button class="fly" id="bFly" data-act="fly" aria-label="Fly or land">Fly</button>
 </div>
 <div id="tools"><div id="tdial" title="Turn left to run time backwards, right to speed it up. Double-click for normal speed. [ and ] step it"><span>Time</span><div id="knob" role="slider" tabindex="0" aria-label="Time speed" aria-valuemin="-8" aria-valuemax="16" aria-valuenow="1"><div id="knobFace"><i></i></div></div><b id="tVal">&times;1</b></div><button id="bSnd" type="button">Sound on<kbd>M</kbd></button><button id="bPaint" type="button">Paint scene<kbd>P</kbd></button><button id="bGallery" type="button" hidden>Paintings (0)</button></div>
 <section id="gallery" hidden aria-label="Paintings">
@@ -178,6 +181,7 @@ body.ending #label,body.ending #tools,body.ending #stick,body.ending #rpad,body.
 <div id="galView" hidden><img id="galBig" alt=""></div>
 <div id="frameUI" hidden><div class="fr"><i class="v1"></i><i class="v2"></i><i class="h1"></i><i class="h2"></i></div>
   <div class="bar"><span class="kbk">Frame your painting: drag to look, scroll or +/&minus; to zoom.</span><span class="padk">Frame your painting: right stick to look, LT and RT to zoom, A to paint, B to cancel.</span><button type="button" id="fPaint">Paint<kbd>P</kbd></button><button type="button" id="fCancel" class="ghost">Cancel<kbd>Esc</kbd></button></div></div>
+<div id="aimDot" aria-hidden="true"></div>
 <div id="toast" aria-live="polite"></div>
 <div id="endScr" hidden><div><h2 id="endT">Well, that's that</h2><p id="endS"></p><button type="button" id="endBtn">Start again</button></div></div>
 <div id="flash" style="position:fixed;inset:0;background:#fffaf0;opacity:0;pointer-events:none"></div>
@@ -187,7 +191,7 @@ body.ending #label,body.ending #tools,body.ending #stick,body.ending #rpad,body.
   <p class="sub">Mook Simpson. A MouseCrab at large in the painting's prairie.</p>
   <p class="go"><span class="kbk">Click, tap or press any key to start</span><span class="padk">Press A to start</span></p>
   <ul class="kbk"><li>W A S D or the arrow keys to walk &middot; drag to look</li><li>Space jump, again in the air to glide &middot; Shift scuttle</li><li>G grab and bite &middot; F fly &middot; P paint the scene &middot; M sound</li></ul>
-  <ul class="padk"><li>Left stick walk and turn &middot; right stick look</li><li>A jump, again in the air to glide &middot; B or RT scuttle</li><li>X grab and bite &middot; Y fly, Y again to land</li><li>LB paint the scene &middot; Start shows or hides help</li></ul>
+  <ul class="padk"><li>Left stick walk and turn &middot; right stick look</li><li>A jump, again in the air to glide &middot; bumpers or triggers scuttle</li><li>X grab and bite &middot; Y fly (A climbs, B sinks), Y again to land</li><li>View paint the scene &middot; Start shows or hides help</li><li>D-pad moves between the on-screen buttons, A presses the highlighted one &middot; B closes a card</li></ul>
   <p class="xb">On Xbox: press A now, while the controller still moves a pointer, to go full screen with sound. Then hold the &#9776; Menu button and choose &ldquo;Use game controls&rdquo; so the sticks drive the MouseCrab and B doesn't go back a page. If it isn't full screen, hold the View button.</p>
 </div></div>
 
@@ -949,8 +953,8 @@ document.querySelectorAll('#rpad button').forEach(b=>{
   const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');
     if(b.dataset.act==='fly'){toggleFly();return}
-    if(k==='KeyG')reach();else if(k==='Space'){keys.Space=true;if(!flyMode&&!paintMode)jump()}else keys[k]=true});
-  const up=()=>{b.classList.remove('on');if(k)keys[k]=false}; b.addEventListener('pointerup',up); b.addEventListener('pointercancel',up);
+    if(k==='KeyG'){if(flyMode){keys.KeyZ=true;b._z=true}else reach()}else if(k==='Space'){keys.Space=true;if(!flyMode&&!paintMode)jump()}else keys[k]=true});
+  const up=()=>{b.classList.remove('on');if(b._z){keys.KeyZ=false;b._z=false}if(k)keys[k]=false}; b.addEventListener('pointerup',up); b.addEventListener('pointercancel',up);
 });
 {const st=document.getElementById('stick'),nub=document.getElementById('nub');let id=null;
  const set=e=>{const r=st.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-r.left-R,dy=e.clientY-r.top-R;const l=Math.hypot(dx,dy),m=R*.62;if(l>m){dx*=m/l;dy*=m/l}
@@ -1115,9 +1119,9 @@ const plat=()=>padOn?'pad':matchMedia('(pointer:coarse)').matches?'touch':'kb';
 const HINT={
   walk:{kb:'W A S D or the arrow keys. Drag to look around.',touch:'Push the thumbstick. Drag the scene to look around.',pad:'Left stick to walk, right stick to look.'},
   bite:{kb:'Walk right up to it and press G.',touch:'Walk right up to it and tap grab.',pad:'Walk right up to it and press X.'},
-  jumpT:{kb:'Space to jump or F to fly',touch:'Tap jump to leap, or fly to take off',pad:'A to jump or Y to fly'},
-  jump:{kb:'Press Space again in the air to glide. F again to land.',touch:'Tap jump again in the air to glide. Tap land to come down.',pad:'A again in the air to glide. Y again to land.'},
-  paint:{kb:'Press P, frame your view, then P again.',touch:'Tap Paint scene, frame your view, then tap Paint.',pad:'Press LB, frame your view with the right stick, then A.'}};
+  jumpT:{kb:'Space to jump. Press F to fly',touch:'Tap jump to leap. Tap Fly to fly',pad:'A to jump. Press Y to fly'},
+  jump:{kb:'Space again in the air to glide. Flying: look where you want to go and press W.',touch:'Tap jump again in the air to glide. Flying: look where you want to go and push the stick.',pad:'A again in the air to glide. Flying: look where you want to go and push forward.'},
+  paint:{kb:'Press P, frame your view, then P again.',touch:'Tap Paint scene, frame your view, then tap Paint.',pad:'Press View, frame your view with the right stick, then A.'}};
 const tipQ=[]; let tipBusy=false; const tipsShown=new Set();
 function tip(id,title,hint,secs=7){if(tipsShown.has(id))return;tipsShown.add(id);tipQ.push({title,hint,secs});if(!tipBusy)nextTip()}
 function nextTip(){const t=tipQ.shift();if(!t){tipBusy=false;return}tipBusy=true;const el=document.getElementById('toast');
@@ -1135,12 +1139,15 @@ function updateTips(dt,moving){if(!crab||dead||theEnd)return;tipT+=dt;if(moving)
   if(walked&&meat<25)tip('starving','Running on empty!','Find a bison and eat, or that\'s that.',6)}
 // ---------- start screen: a click, key or A button starts, going full screen ----------
 let started=false;
-function setPad(){padOn=true;document.body.classList.add('pad')}
+function goFullscreen(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;
+  if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
+  try{const p=f.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function setPad(){if(!padOn&&typeof toast==='function')toast('Controller connected',3);padOn=true;document.body.classList.add('pad')}
 if(window.TV&&TV.xbox)setPad();
 function showStart(){
   const ld=document.getElementById('load'),box=document.getElementById('startBox');
   document.getElementById('lt').hidden=true; box.hidden=false; ld.classList.add('ready');
-  const go=()=>{if(started)return;started=true;if(window.TV)TV.fullscreen();startAudio();ld.classList.add('gone')};
+  const go=()=>{if(started)return;goFullscreen();started=true;gpPrev.b0=gpPrev.b9=true;startAudio();ld.classList.add('gone')};
   ld.addEventListener('click',go);
   addEventListener('keydown',e=>{if(!started&&!['ShiftLeft','ShiftRight','ControlLeft','ControlRight','AltLeft','AltRight','MetaLeft','MetaRight','Tab'].includes(e.code))go()});
   (function poll(){if(started)return;const gps=navigator.getGamepads?navigator.getGamepads():[];
@@ -1149,24 +1156,56 @@ function showStart(){
 }
 // ---------- game controller ----------
 const gpPrev={};
-addEventListener('gamepadconnected',()=>{setPad();toast('Controller connected',3)});
-function pollPad(dt){const gps=navigator.getGamepads?navigator.getGamepads():[];let gp=null;for(const g of gps)if(g&&g.connected){gp=g;break}if(!gp)return;if(!padOn)setPad();
-  const ax=gp.axes,B=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),V=i=>gp.buttons[i]?gp.buttons[i].value:0,dz=.35,lx=ax[0]||0,ly=ax[1]||0;
-  const want={KeyW:ly<-dz||B(12),KeyS:ly>dz||B(13),KeyA:lx<-dz,KeyD:lx>dz,Space:B(0)&&!paintMode,ShiftLeft:B(1)||B(5)||B(7)};
-  for(const k in want){if(want[k]!==!!gpPrev[k]){keys[k]=want[k];gpPrev[k]=want[k];if(k==='Space'&&want[k]&&!flyMode&&!dead&&!theEnd){jump();jumped=true}}}
+addEventListener('gamepadconnected',()=>{setPad()});
+// controller, mapped like the Heidelberg game: left stick moves, right stick looks, A jump (climb when flying),
+// B sink when flying / close a card, X grab, Y fly, bumpers, triggers or left stick click run, View paints, Menu help,
+// and the D-pad walks a gold highlight round the on-screen buttons
+const padStick={mx:0,mz:0,mag:0}, _fd=new THREE.Vector3(); let padHL=null, padHLT=0;
+function padVisible(b){if(!b||b.disabled||b.hidden||b.closest('[hidden]'))return false;const r=b.getBoundingClientRect();if(r.width<4||r.height<4)return false;
+  const cs=getComputedStyle(b);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<=.1)return false;return r.right>0&&r.bottom>0&&r.left<innerWidth&&r.top<innerHeight}
+const padButtons=()=>[...document.querySelectorAll('button')].filter(padVisible);
+function openCard(){const $$=id=>document.getElementById(id);
+  if(!$$('endScr').hidden)return{el:$$('endScr'),main:()=>$$('endBtn').click(),sec:null};
+  if(!$$('galView').hidden)return{el:$$('galView'),main:()=>{$$('galView').hidden=true},sec:()=>{$$('galView').hidden=true}};
+  if(paintMode)return{el:$$('frameUI'),main:()=>{paintReq=true},sec:exitPaint};
+  if(!$$('gallery').hidden)return{el:$$('gallery'),main:()=>{const it=$$('gallery').querySelector('.galItem');if(it)it.click();else $$('galClose').click()},sec:()=>$$('galClose').click()};
+  return null}
+function setHL(b){if(padHL)padHL.classList.remove('padFocus');padHL=b||null;if(padHL){padHL.classList.add('padFocus');padHLT=performance.now()}}
+function padMove(dir){const list=padButtons();if(!list.length)return;
+  if(!padHL||!list.includes(padHL)){const card=openCard();let pick=card?list.find(b=>card.el.contains(b)):null;
+    if(!pick){const bar=document.getElementById('tools'),inBar=list.filter(b=>bar.contains(b));pick=inBar[inBar.length-1]||list[list.length-1]}setHL(pick);return}
+  const c=b=>{const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},[x0,y0]=c(padHL),hz=dir==='left'||dir==='right';
+  let best=null,bs=1e9;for(const b of list){if(b===padHL)continue;const[x,y]=c(b),dx=x-x0,dy=y-y0;
+    const along=dir==='left'?-dx:dir==='right'?dx:dir==='up'?-dy:dy;if(along<=1)continue;const sc=along+(hz?3:.6)*(hz?Math.abs(dy):Math.abs(dx));if(sc<bs){bs=sc;best=b}}
+  if(!best){const n=list.length,i=list.indexOf(padHL);best=list[(dir==='right'||dir==='down')?(i+1)%n:(i-1+n)%n]}
+  setHL(best)}
+function pollPad(dt){const gps=navigator.getGamepads?navigator.getGamepads():[];let gp=null;for(const g of gps)if(g&&g.connected){gp=g;break}
+  if(!gp){padStick.mx=padStick.mz=padStick.mag=0;return}if(!padOn)setPad();
+  const ax=gp.axes,B=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),V=i=>gp.buttons[i]?gp.buttons[i].value:0;
+  // left stick, dead zone 0.16, rescaled
+  const lx=ax[0]||0,ly=ax[1]||0,lm=Math.hypot(lx,ly);
+  if(lm<.16){padStick.mx=padStick.mz=padStick.mag=0}else{const k=(Math.min(1,lm)-.16)/.84/lm;padStick.mx=lx*k;padStick.mz=-ly*k;padStick.mag=Math.min(1,Math.hypot(padStick.mx,padStick.mz))}
+  // highlight housekeeping
+  if(padHL&&(!padVisible(padHL)||performance.now()-padHLT>6000))setHL(null);
+  const card=openCard(), busy=!!card||!!padHL;
   const edge=(i,fn)=>{const p=B(i);if(p&&!gpPrev['b'+i])fn();gpPrev['b'+i]=p};
-  edge(0,()=>{if(paintMode)paintReq=true;else if(!document.getElementById('endScr').hidden)location.reload()});
-  edge(1,()=>{if(paintMode)exitPaint()});
-  edge(2,()=>{if(!paintMode)reach()});
-  edge(3,()=>{if(!paintMode){toggleFly();jumped=true}});
-  edge(4,()=>{paintScene()});
+  // D-pad: highlight only, never actions
+  edge(12,()=>padMove('up'));edge(13,()=>padMove('down'));edge(14,()=>padMove('left'));edge(15,()=>padMove('right'));
+  edge(0,()=>{if(padHL){const b=padHL;setHL(null);b.click()}else if(card)card.main&&card.main();else if(!flyMode&&!dead&&!theEnd){jump();jumped=true}});
+  edge(1,()=>{if(padHL)setHL(null);else if(card&&card.sec)card.sec()});
+  edge(2,()=>{if(!busy)reach()});
+  edge(3,()=>{if(!busy){toggleFly();jumped=true}});
+  edge(8,()=>{if(started&&!busy)paintScene()});
   edge(9,()=>{if(started)document.getElementById('lTitle').click()});
-  edge(8,()=>{if(started)toggleSound()});
   edge(11,()=>{follow=!follow;setStat(follow?'Auto camera on.':'Auto camera off: right stick to look.')});
-  edge(14,()=>setTime(tIdx-1)); edge(15,()=>setTime(tIdx+1));
-  const rx=Math.abs(ax[2]||0)>.15?ax[2]:0, ry=Math.abs(ax[3]||0)>.15?ax[3]:0;
-  if(paintMode){pmYaw-=rx*1.5*dt*pmFov/34;pmPitch=Math.max(-1.2,Math.min(1.2,pmPitch-ry*1.1*dt*pmFov/34));pmFov=Math.max(10,Math.min(75,pmFov*(1+(V(6)-V(7))*dt*.9)))}
-  else if(rx||ry){_off.copy(camera.position).sub(controls.target);_sph.setFromVector3(_off);_sph.theta-=rx*2.2*dt;_sph.phi=Math.max(.35,Math.min(Math.PI*.49,_sph.phi+ry*1.5*dt));
+  // holds feed the same keys as the keyboard: Space climb (and glide), Z sink, Shift run
+  const want={Space:B(0)&&!busy,KeyZ:B(1)&&flyMode&&!busy,ShiftLeft:B(4)||B(5)||B(6)||B(7)||B(10)};
+  for(const k in want){if(want[k]!==!!gpPrev[k]){keys[k]=want[k];gpPrev[k]=want[k]}}
+  // right stick: look (yaw 2.6, pitch 1.8, both times |value|; pitch -1.2 to 1.1)
+  const rx=Math.abs(ax[2]||0)>.15?ax[2]:0, ry=Math.abs(ax[3]||0)>.15?ax[3]:0, yr=rx*Math.abs(rx)*2.6*dt, pr=ry*Math.abs(ry)*1.8*dt;
+  if(paintMode){const zk=pmFov/34;pmYaw-=yr*zk;pmPitch=Math.max(-1.2,Math.min(1.1,pmPitch-pr*zk));pmFov=Math.max(10,Math.min(75,pmFov*(1+(V(6)-V(7))*dt*.9)))}
+  else if(rx||ry){_off.copy(camera.position).sub(controls.target);_sph.setFromVector3(_off);_sph.theta-=yr;
+    _sph.phi=Math.max(Math.PI/2-1.2,Math.min(flyMode?Math.PI/2+1.1:Math.PI*.49,_sph.phi-pr));
     _off.setFromSpherical(_sph);camera.position.copy(controls.target).add(_off);camLast=clock.elapsedTime}}
 {const lt=document.getElementById('lTitle'),lb=document.getElementById('label');const tg=()=>{lb.classList.toggle('mini');lt.setAttribute('aria-expanded',!lb.classList.contains('mini'))};
  lt.addEventListener('click',tg);lt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();tg()}})}
@@ -1176,7 +1215,13 @@ function drawMeter(){const e=document.getElementById('meatbar');if(e)e.style.wid
 
 // ---------- fly mode, for testing ----------
 let flyMode=false, flyV=0, flyVy=0, flyYaw=0, flyP=0;
-function toggleFly(){flyMode=!flyMode;if(padOn){const k=document.querySelector('#fly .kb');if(k)k.textContent='Flying: left stick up to dive, down to climb, left and right to bank. Hold A for power, B or RT for more. Y to land.'}{const bf=document.getElementById('bFly'),bj=document.getElementById('bJump');if(bf){bf.textContent=flyMode?'land':'fly';bf.classList.toggle('on',flyMode)}if(bj)bj.textContent=flyMode?'power':'jump'}flyV=0;flyVy=0;flyYaw=0;flyP=0;document.getElementById('fly').style.display=flyMode?'block':'none';if(!flyMode){airborne=true;vy=0}}
+function toggleFly(){flyMode=!flyMode;
+  {const bf=document.getElementById('bFly'),bj=document.getElementById('bJump'),bg=document.querySelector('#rpad .grb');if(bf){bf.textContent=flyMode?'Flying':'Fly';bf.classList.toggle('on',flyMode)}if(bj)bj.textContent=flyMode?'climb':'jump';if(bg)bg.textContent=flyMode?'sink':'grab'}
+  if(padOn){const k=document.querySelector('#fly .kb');if(k)k.textContent='Flying: right stick to look where you want to go, left stick to go. A climbs, B sinks, bumpers or triggers fast. Y to land.'}
+  flyV=0;flyVy=0;flyYaw=0;flyP=0;document.getElementById('fly').style.display=flyMode?'block':'none';
+  controls.maxPolarAngle=flyMode?Math.PI/2+1.1:Math.PI*.49;
+  if(flyMode){const P=plat();toast(P==='pad'?'Flying. Look where you want to go and push forward; A climbs, B sinks':P==='touch'?'Flying. Look where you want to go and push the stick; climb and sink buttons':'Flying. Look where you want to go and walk forward; Space climbs, Z sinks',4.5)}
+  else{airborne=true;vy=0;keys.KeyZ=false;toast('Gliding back to earth',3)}}
 
 // ---------- time of day: a six-minute loop, the light (and its shadows) moving with it ----------
 const DAY_LEN=360; let dayT=.105;
@@ -1347,7 +1392,7 @@ function updateCamera(dt,T,moving,nightAmt){
   const sy=Math.sin(crab.rotation.y),cy=Math.cos(crab.rotation.y);
   camLook+=((moving?(flyMode?4:2.2):0)-camLook)*Math.min(1,dt*1.5);
   controls.target.set(crab.position.x+sy*camLook,crab.position.y+1.7+nightAmt*1.2,crab.position.z+cy*camLook);
-  if(follow&&!camUser&&T-camLast>2.2){
+  if(follow&&!camUser&&T-camLast>2.2&&!flyMode){
     _off.copy(camera.position).sub(controls.target); _sph.setFromVector3(_off);
     if(moving){let dth=(crab.rotation.y+Math.PI)-_sph.theta; dth=Math.atan2(Math.sin(dth),Math.cos(dth)); _sph.theta+=dth*Math.min(1,dt*(flyMode?2.4:1.4))}
     camDiveLift+=((flyMode?THREE.MathUtils.clamp(-flyVy/14,-1,1)*.18:0)-camDiveLift)*Math.min(1,dt*2);
@@ -1513,28 +1558,27 @@ function jump(){if(reaching||meat<10)return; if(!airborne){vy=6.2;airborne=true;
 renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.05), T=clock.elapsedTime;
   pollPad(dt);
-  const f=(paintMode||dead||theEnd)?0:(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
-  const t=(paintMode||dead||theEnd)?0:(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0);
+  let f=(paintMode||dead||theEnd)?0:(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
+  let t=(paintMode||dead||theEnd)?0:(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0);
+  if(padStick.mag>0&&!paintMode&&!dead&&!theEnd){f=padStick.mz;t=-padStick.mx}
   const hungry=meat<20, starving=meat<=0;
   const run=(keys.ShiftLeft||keys.ShiftRight)&&(flyMode||!hungry);
   if(flyMode){
-    // arcade flight: W/Up noses down, S/Down noses up, Space is power (Shift for more), let go of Space to brake; A/D bank
-    const boost=run, power=keys.Space, maxF=boost?46:24;
-    flyYaw+=(t*(2.1-Math.min(1,flyV/46)*.8)-flyYaw)*Math.min(1,dt*5); crab.rotation.y+=flyYaw*dt;
-    if(f!==0)flyP=THREE.MathUtils.clamp(flyP-f*1.5*dt,-1.25,1.1); else flyP*=1-Math.min(1,dt*.9);   // eases back to level
-    if(power)flyV+=(maxF-flyV)*Math.min(1,dt*(boost?1.5:1.0)); else flyV=Math.max(0,flyV-flyV*2.4*dt-1.5*dt);
-    flyV=THREE.MathUtils.clamp(flyV-Math.sin(flyP)*9*dt,0,64);          // diving picks up speed, climbing bleeds it
-    const cp=Math.cos(flyP); fwd.set(Math.sin(crab.rotation.y)*cp,Math.sin(flyP),Math.cos(crab.rotation.y)*cp);
-    flyVy=fwd.y*flyV;
-    crab.position.addScaledVector(fwd,flyV*dt);
-    if(flyV<3)crab.position.y+=Math.sin(T*2.4)*.45*dt;                    // hover bob when nearly stopped
+    // flying as in the Heidelberg game: forward goes where you're looking, pitch included; Space climbs, Z sinks; Shift fast.
+    // (third person: the look pitch is the camera's, lifted 0.3 so the usual over-the-shoulder view flies level)
+    camera.getWorldDirection(_fd); const pitch=THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(_fd.y,-1,1))+.3,-1.2,1.1);
+    const hl=Math.hypot(_fd.x,_fd.z)||1, fx=_fd.x/hl, fz=_fd.z/hl, rX=-fz, rZ=fx, mz=f, mx=-t;
+    const mag=padStick.mag>0?padStick.mag:Math.min(1,Math.hypot(mx,mz)), fs=(run?70:28)*Math.min(1,mag), cp=Math.cos(pitch);
+    crab.position.x+=(fx*mz*cp+rX*mx)*fs*dt; crab.position.z+=(fz*mz*cp+rZ*mx)*fs*dt; crab.position.y+=Math.sin(pitch)*mz*fs*dt;
+    const up=keys.Space?1:0, down=keys.KeyZ?1:0, vs=(run?40:16); crab.position.y+=(up-down)*vs*dt; vy=0;
     const lim=SIZE*.45; crab.position.x=THREE.MathUtils.clamp(crab.position.x,-lim,lim); crab.position.z=THREE.MathUtils.clamp(crab.position.z,-lim,lim);
-    const fl=floorAt(crab.position.x,crab.position.z,crab.position.y)+.3;   // skim the grass, or the giant's back
-    if(crab.position.y<fl){crab.position.y=fl;if(flyP<0)flyP*=1-Math.min(1,dt*6)}
-    crab.position.y=Math.min(crab.position.y,fl+180);
-    if(mixer&&!reaching)fadeTo('walk',3+Math.abs(flyV)*.35);
-    if(crab.userData.tilt){_e.set(-flyP*.8,0,THREE.MathUtils.clamp(-flyYaw*.32,-.6,.6));_q.setFromEuler(_e);crab.userData.tilt.quaternion.slerp(_q,Math.min(1,dt*4))}
-    const fv=34+Math.min(1,flyV/46)*(boost?12:6); if(Math.abs(camera.fov-fv)>.05){camera.fov+=(fv-camera.fov)*Math.min(1,dt*2.5);camera.updateProjectionMatrix()}
+    const fl=floorAt(crab.position.x,crab.position.z,crab.position.y)+.3;   // between the ground (or the giant's back) and 450 m up
+    crab.position.y=THREE.MathUtils.clamp(crab.position.y,fl,fl+450);
+    const moving=Math.abs(mz)+Math.abs(mx)>.05; flyV=moving?fs:0; flyVy=Math.sin(pitch)*mz*fs+(up-down)*vs;
+    if(moving){const dx=fx*mz*cp+rX*mx,dz=fz*mz*cp+rZ*mx;let d=Math.atan2(dx,dz)-crab.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));crab.rotation.y+=d*Math.min(1,dt*6)}
+    if(mixer&&!reaching)fadeTo('walk',moving?3+flyV*.25:2.5);
+    if(crab.userData.tilt){_e.set(moving?-pitch*Math.sign(mz||1)*.6:0,0,0);_q.setFromEuler(_e);crab.userData.tilt.quaternion.slerp(_q,Math.min(1,dt*4))}
+    const fv=34+Math.min(1,flyV/70)*(run?12:6); if(Math.abs(camera.fov-fv)>.05){camera.fov+=(fv-camera.fov)*Math.min(1,dt*2.5);camera.updateProjectionMatrix()}
   }else{
     if(mixer&&!reaching){
       const slow=starving?.35:hungry?.6:1, ts=(run?7.2:3.84)*slow, boost=airborne?2.3:1;
