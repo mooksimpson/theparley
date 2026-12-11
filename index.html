@@ -115,7 +115,7 @@ body.pad #label .k{display:block}
   <p class="intro">Mook Simpson. A MouseCrab at large in the painting's prairie.</p>
   <div class="meter" id="meter"><span>Meat-o-Meter</span><i><b id="meatbar"></b></i></div>
   <p id="bstat" class="intro"></p>
-  <p class="k intro"><span class="kbk">W / S walk &middot; A / D turn &middot; Shift scuttle &middot; G grab and bite &middot; Space jump, again to glide &middot; F fly (look where you want to go and press W, A/D turn, Space climbs, Z sinks, Shift fast) &middot; V auto camera on/off &middot; P paint scene &middot; M sound &middot; [ ] time dial &middot; drag to look, scroll to zoom</span><span class="padk">Left stick walk and turn &middot; right stick look &middot; A jump, again in the air to glide &middot; X grab and bite &middot; LB, RB, LT, RT or left stick click scuttle &middot; Y fly (look where you want to go and push forward, A climbs, B sinks, Y again to land) &middot; View paint scene &middot; right stick click auto camera &middot; Start hide this help &middot; D-pad moves between the on-screen buttons, A presses the highlighted one &middot; B closes a card</span></p>
+  <p class="k intro"><span class="kbk">W / S walk &middot; A / D turn &middot; Shift scuttle &middot; G grab and bite &middot; Space jump, again to glide &middot; F fly (hold Space to go, W nose down, S nose up, A/D turn, Shift fast) &middot; V auto camera on/off &middot; P paint scene &middot; M sound &middot; [ ] time dial &middot; drag to look, scroll to zoom</span><span class="padk">Left stick walk and turn &middot; right stick look &middot; A jump, again in the air to glide &middot; X grab and bite &middot; LB, RB, LT, RT or left stick click scuttle &middot; Y fly (hold A to go, left stick up dives, down climbs, Y again to land) &middot; View paint scene &middot; right stick click auto camera &middot; Start hide this help &middot; D-pad moves between the on-screen buttons, A presses the highlighted one &middot; B closes a card</span></p>
 </div>
 <style>
 .meter{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:600}
@@ -169,7 +169,7 @@ body.ending .bubble,body.ending #prompt{display:none}
 .galItem{display:grid;gap:4px;padding:0;background:none;border:0;text-align:left;font:500 13px "Cormorant Garamond",Georgia,serif;color:var(--ink);cursor:zoom-in}.galItem img{width:100%;display:block;box-shadow:0 3px 10px rgba(40,25,10,.3)}
 #galView{position:fixed;inset:0;background:rgba(30,20,12,.82);display:grid;place-items:center;padding:24px;z-index:30;cursor:zoom-out}#galView img{max-width:100%;max-height:100%;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 </style>
-<div id="fly"><span class="kb">Flying: drag to look where you want to go, then W forward, S back, A/D turn. Space climbs, Z sinks, Shift fast. F to land.</span><span class="tc">Flying: drag to look where you want to go, push the stick to go. Hold climb or sink. Tap Flying to land.</span></div>
+<div id="fly"><span class="kb">Flying: hold Space to go (let go to brake), W tips the nose down, S tips it up, A/D turn, Shift for more speed. F to land.</span><span class="tc">Flying: hold power to go, stick up to dive, down to climb, left and right to turn. Tap Flying to land.</span></div>
 <div id="stick" aria-label="Move: push up to walk, left and right to turn"><b class="n">W</b><b class="s">S</b><b class="w">A</b><b class="e">D</b><div id="nub"></div></div>
 <div id="rpad">
   <button class="big" id="bJump" data-k="Space" aria-label="Jump, or power when flying">jump</button>
@@ -197,7 +197,7 @@ body.ending .bubble,body.ending #prompt{display:none}
   <p class="sub">Mook Simpson. A MouseCrab at large in the painting's prairie.</p>
   <p class="go"><span class="kbk">Click, tap or press any key to start</span><span class="padk">Press A to start</span></p>
   <ul class="kbk"><li>W A S D or the arrow keys to walk &middot; drag to look</li><li>Space jump, again in the air to glide &middot; Shift scuttle</li><li>G grab and bite &middot; F fly &middot; P paint the scene &middot; M sound</li></ul>
-  <ul class="padk"><li>Left stick walk and turn &middot; right stick look</li><li>A jump, again in the air to glide &middot; bumpers or triggers scuttle</li><li>X grab and bite &middot; Y fly (A climbs, B sinks), Y again to land</li><li>View paint the scene &middot; Start shows or hides help</li><li>D-pad moves between the on-screen buttons, A presses the highlighted one &middot; B closes a card</li></ul>
+  <ul class="padk"><li>Left stick walk and turn &middot; right stick look</li><li>A jump, again in the air to glide &middot; bumpers or triggers scuttle</li><li>X grab and bite &middot; Y fly (hold A to go, stick to steer), Y again to land</li><li>View paint the scene &middot; Start shows or hides help</li><li>D-pad moves between the on-screen buttons, A presses the highlighted one &middot; B closes a card</li></ul>
   <p class="xb">On Xbox: press A now, while the controller still moves a pointer, to go full screen with sound. Then hold the &#9776; Menu button and choose &ldquo;Use game controls&rdquo; so the sticks drive the MouseCrab and B doesn't go back a page. If it isn't full screen, hold the View button.</p>
 </div></div>
 
@@ -265,7 +265,7 @@ function mesaD(x,z){
   const px=x-MA.x,pz=z-MA.y, t=(px*MU.x+pz*MU.y)/ML, s=px*MN.x+pz*MN.y;
   const edge=s+ (fbm(t*14,3.1)-.5)*22;
   const end=1-sstep(.92,1.08,t);
-  const top=30+fbm(x*.02,z*.02)*7;
+  const top=22+fbm(x*.02,z*.02)*5;
   return top*sstep(-3,9,edge)*end;
 }
 function prairie(x,z){const w=warp(x,z);return prairieD(w[0],w[1])}
@@ -276,14 +276,14 @@ function prairieD(x,z){
   const vary=.75+.5*fbm(lat*.012+3,1.7);
   // our hill, then a valley, then the next hill where the herd stands
   h+=(-5.5*Math.exp(-(((d-40)/22)**2))+10*sstep(48,112,d)+8*sstep(170,280,d)*fbm(x*.02,z*.02))*vary*sstep(-30,20,d);
-  h+=2.5*Math.exp(-((r/45)**2));
+  h+=8*Math.exp(-((r/55)**2));
   return h;
 }
 // the giant bison's hill: about five minutes' walk, at the far end of the cliff track
 const GIANT=new THREE.Vector2(...unwarp(MA.x+MU.x*282-MN.x*62, MA.y+MU.y*282-MN.y*62));
 // a broad flat-topped plateau, so the giant's hooves all sit on level ground
 const G0=prairie(GIANT.x,GIANT.y)+mesa(GIANT.x,GIANT.y);
-const H=(x,z)=>{const k=1-sstep(34,78,Math.hypot(x-GIANT.x,z-GIANT.y)); return (prairie(x,z)+mesa(x,z))*(1-k)+(G0+20)*k};
+const H=(x,z)=>{const k=1-sstep(34,78,Math.hypot(x-GIANT.x,z-GIANT.y)); return (prairie(x,z)+mesa(x,z))*(1-k)+(G0+12)*k};
 
 const SIZE=640,SEG=300;
 const tg=new THREE.PlaneGeometry(SIZE,SIZE,SEG,SEG); tg.rotateX(-Math.PI/2);
@@ -744,11 +744,20 @@ function biteAt(x,z,who,y){
   else if(who==='me')statLine('Chomp.');
   return true;
 }
+// try to eat a horse: first a brush-off, then a brush-off and some advice, then the horse gets philosophical
+const NOPE=["Keep walking, fella.","Nope."], ADVICE=["Join the herd!","Feast on the great one!"];
+const HORSE_SAYS=["How can I miss you if you won't go away?","So long, it's been good to know yuh.","Don't let the door hit ya where the good Lord split ya.","If you're going through hell, keep going.","Son, I've been bit by better.","Go chew on a fence post, partner.","I'm a horse, not a buffet."];
+let saysI=0;
+function horseRefuses(h){const now=clock.elapsedTime,n=h.tries=(h.tries||0)+1,pick=a=>a[Math.floor(Math.random()*a.length)];
+  h.face=true;h.st='look';h.tm=Math.max(h.tm,5);
+  if(n===1){say(h,pick(NOPE),3.2);h.hold=now+3.6}
+  else if(n===2){say(h,pick(NOPE),2.6);setTimeout(()=>say(h,pick(ADVICE),3.4),2800);h.hold=now+6.6}
+  else{say(h,HORSE_SAYS[saysI++%HORSE_SAYS.length],4.2);h.hold=now+4.6}}
 const HORSE_NO=["Keep walking, fella.","Nope.","\u201CTake This Job and Shove It\u201D","\u201CWalk On By\u201D","\u201CI Walk the Line\u201D","\u201CMama Tried\u201D","\u201CDon't Come Home A-Drinkin'\u201D","\u201CRing of Fire\u201D","\u201CFriends in Low Places\u201D","\u201CHe Stopped Loving Her Today\u201D","\u201COh, Lonesome Me\u201D","\u201CCrazy\u201D","\u201CStand by Your Man\u201D","Keep walking, fella.","Nope."];
 let noI=0;
 function tryBite(){const f=fwdOf(crab);
   // a horse in the way: it won't be eaten, and says so
-  for(const h of horses){if(Math.hypot(h.x-(crab.position.x+f.x*1.6),h.z-(crab.position.z+f.z*1.6))<2.8){say(h,HORSE_NO[noI++%HORSE_NO.length],3.2);h.face=true;h.st='look';h.tm=Math.max(h.tm,4);h.nextSay=clock.elapsedTime+8;return}}
+  for(const h of horses){if(Math.hypot(h.x-(crab.position.x+f.x*1.6),h.z-(crab.position.z+f.z*1.6))<2.8){horseRefuses(h);return}}
 setTimeout(()=>biteAt(crab.position.x+f.x*1.4,crab.position.z+f.z*1.4,'me',crab.position.y+1.1),700)}
 
 // ---------- horses, ported from the Heidelberg game: a static mesh given a skeleton, then grazed and walked by hand ----------
@@ -796,11 +805,10 @@ function updateHorses(dt,t){
     const dc=Math.hypot(crab.position.x-h.x,crab.position.z-h.z), now=clock.elapsedTime;
     if(h.come&&near>=16){ // trot over to the MouseCrab, stop a few metres off, give advice
       if(dc>5.5){h.st='step';h.tm=1;h.tYaw=Math.atan2(crab.position.x-h.x,crab.position.z-h.z);h.flee=1}
-      else{h.come=false;h.st='look';h.tm=9;h.flee=0;h.hx=h.x;h.hz=h.z;h.face=true;say(h,'Join the herd!',3.4);setTimeout(()=>say(h,'Feast on the great one!',3.8),3700);h.nextSay=now+14}}
-    else if(dc<9&&near>=16&&!dead){ // you've come close: stop, turn to you, sing out a song title
-      h.face=true;if(h.st!=='look'){h.st='look';h.tm=4}h.tm=Math.max(h.tm,2);
-      if((h.nextSay||0)<now&&now-lastSay>4){say(h,'\u201C'+HANK[hankI++%HANK.length]+'\u201D',3.8);h.nextSay=now+14}}
-    else h.face=false;
+      else{h.come=false;h.st='look';h.tm=9;h.flee=0;h.hx=h.x;h.hz=h.z;h.face=true;h.hold=now+8;say(h,'Join the herd!',3.4);setTimeout(()=>say(h,'Feast on the great one!',3.8),3700);h.nextSay=now+14}}
+    else if(dc<9&&near>=16&&!dead&&!((h.hold||0)>now)){ // you've come close: it wanders off, unhurried
+      h.face=false;h.st='step';h.tm=Math.max(h.tm,2);h.tYaw=Math.atan2(h.x-crab.position.x,h.z-crab.position.z);h.flee=0}
+    else h.face=(h.hold||0)>now;
     if(h.face){let d=Math.atan2(crab.position.x-h.x,crab.position.z-h.z)-h.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));h.yaw+=d*Math.min(1,dt*2.2)}
     if(near<16){h.st='step';h.tm=Math.max(h.tm,2);h.tYaw=Math.atan2(nx,nz);h.flee=1}else h.flee=Math.max(0,h.flee-dt*.3);
     if(h.tm<=0){if(h.st==='graze'){h.st=R()<.6?'step':'look';h.tm=h.st==='step'?2.5+R()*3:3+R()*3;
@@ -963,7 +971,7 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(bin.buffer,'',gltf=>{
 },err=>{document.getElementById('lt').textContent='The MouseCrab would not load: '+err.message});
 // ---------- camera: the painting's viewpoint, behind where the rider stood ----------
 crab.position.set(0,H(0,0),0); crab.rotation.y=-1.35;
-camera.position.set(-6.4,H(-6.4,11.8)+2.9,11.8);
+camera.position.set(-6.4,H(-6.4,11.8)+4.4,11.8);
 const controls=new OrbitControls(camera,canvas);
 controls.enableDamping=true; controls.minDistance=3.5; controls.maxDistance=26;
 controls.maxPolarAngle=Math.PI*.49; controls.enablePan=false; controls.maxDistance=44;
@@ -979,7 +987,7 @@ document.querySelectorAll('#rpad button').forEach(b=>{
   const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');
     if(b.dataset.act==='fly'){toggleFly();return}
-    if(k==='KeyG'){if(flyMode){keys.KeyZ=true;b._z=true}else reach()}else if(k==='Space'){keys.Space=true;if(!flyMode&&!paintMode)jump()}else keys[k]=true});
+    if(k==='KeyG')reach();else if(k==='Space'){keys.Space=true;if(!flyMode&&!paintMode)jump()}else keys[k]=true});
   const up=()=>{b.classList.remove('on');if(b._z){keys.KeyZ=false;b._z=false}if(k)keys[k]=false}; b.addEventListener('pointerup',up); b.addEventListener('pointercancel',up);
 });
 {const st=document.getElementById('stick'),nub=document.getElementById('nub');let id=null;
@@ -1146,7 +1154,7 @@ const HINT={
   walk:{kb:'W A S D or the arrow keys. Drag to look around.',touch:'Push the thumbstick. Drag the scene to look around.',pad:'Left stick to walk, right stick to look.'},
   bite:{kb:'Walk right up to it and press G.',touch:'Walk right up to it and tap grab.',pad:'Walk right up to it and press X.'},
   jumpT:{kb:'Space to jump. Press F to fly',touch:'Tap jump to leap. Tap Fly to fly',pad:'A to jump. Press Y to fly'},
-  jump:{kb:'Space again in the air to glide. Flying: look where you want to go and press W.',touch:'Tap jump again in the air to glide. Flying: look where you want to go and push the stick.',pad:'A again in the air to glide. Flying: look where you want to go and push forward.'},
+  jump:{kb:'Space again in the air to glide. Flying: hold Space to go, W and S tip the nose.',touch:'Tap jump again in the air to glide. Flying: hold power to go and steer with the stick.',pad:'A again in the air to glide. Flying: hold A to go and steer with the left stick.'},
   paint:{kb:'Press P, frame your view, then P again.',touch:'Tap Paint scene, frame your view, then tap Paint.',pad:'Press View, frame your view with the right stick, then A.'}};
 const tipQ=[]; let tipBusy=false; const tipsShown=new Set();
 function tip(id,title,hint,secs=7){if(tipsShown.has(id))return;tipsShown.add(id);tipQ.push({title,hint,secs});if(!tipBusy)nextTip()}
@@ -1244,13 +1252,13 @@ function pollPad(dt){const gps=navigator.getGamepads?navigator.getGamepads():[];
   edge(9,()=>{if(started)document.getElementById('lTitle').click()});
   edge(11,()=>{follow=!follow;setStat(follow?'Auto camera on.':'Auto camera off: right stick to look.')});
   // holds feed the same keys as the keyboard: Space climb (and glide), Z sink, Shift run
-  const want={Space:B(0)&&!busy,KeyZ:B(1)&&flyMode&&!busy,ShiftLeft:B(4)||B(5)||B(6)||B(7)||B(10)};
+  const want={Space:B(0)&&!busy,ShiftLeft:B(4)||B(5)||B(6)||B(7)||B(10)};
   for(const k in want){if(want[k]!==!!gpPrev[k]){keys[k]=want[k];gpPrev[k]=want[k]}}
   // right stick: look (yaw 2.6, pitch 1.8, both times |value|; pitch -1.2 to 1.1)
   const rx=Math.abs(ax[2]||0)>.15?ax[2]:0, ry=Math.abs(ax[3]||0)>.15?ax[3]:0, yr=rx*Math.abs(rx)*2.6*dt, pr=ry*Math.abs(ry)*1.8*dt;
   if(paintMode){const zk=pmFov/34;pmYaw-=yr*zk;pmPitch=Math.max(-1.2,Math.min(1.1,pmPitch-pr*zk));pmFov=Math.max(10,Math.min(75,pmFov*(1+(V(6)-V(7))*dt*.9)))}
   else if(rx||ry){_off.copy(camera.position).sub(controls.target);_sph.setFromVector3(_off);_sph.theta-=yr;
-    _sph.phi=Math.max(Math.PI/2-1.2,Math.min(flyMode?Math.PI/2+1.1:Math.PI*.49,_sph.phi-pr));
+    _sph.phi=Math.max(Math.PI/2-1.2,Math.min(Math.PI*.49,_sph.phi-pr));
     _off.setFromSpherical(_sph);camera.position.copy(controls.target).add(_off);camLast=clock.elapsedTime}}
 {const lt=document.getElementById('lTitle'),lb=document.getElementById('label');const tg=()=>{lb.classList.toggle('mini');lt.setAttribute('aria-expanded',!lb.classList.contains('mini'))};
  lt.addEventListener('click',tg);lt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();tg()}})}
@@ -1261,12 +1269,11 @@ function drawMeter(){const e=document.getElementById('meatbar');if(e)e.style.wid
 // ---------- fly mode, for testing ----------
 let flyMode=false, flyV=0, flyVy=0, flyYaw=0, flyP=0;
 function toggleFly(){flyMode=!flyMode;
-  {const bf=document.getElementById('bFly'),bj=document.getElementById('bJump'),bg=document.querySelector('#rpad .grb');if(bf){bf.textContent=flyMode?'Flying':'Fly';bf.classList.toggle('on',flyMode)}if(bj)bj.textContent=flyMode?'climb':'jump';if(bg)bg.textContent=flyMode?'sink':'grab'}
-  if(padOn){const k=document.querySelector('#fly .kb');if(k)k.textContent='Flying: right stick to look where you want to go, left stick to go. A climbs, B sinks, bumpers or triggers fast. Y to land.'}
+  {const bf=document.getElementById('bFly'),bj=document.getElementById('bJump');if(bf){bf.textContent=flyMode?'Flying':'Fly';bf.classList.toggle('on',flyMode)}if(bj)bj.textContent=flyMode?'power':'jump'}
+  if(padOn){const k=document.querySelector('#fly .kb');if(k)k.textContent='Flying: left stick up tips the nose down, down tips it up, left and right turn. Hold A to go (let go to brake), bumpers or triggers for more. Y to land.'}
   flyV=0;flyVy=0;flyYaw=0;flyP=0;document.getElementById('fly').style.display=flyMode?'block':'none';
-  controls.maxPolarAngle=flyMode?Math.PI/2+1.1:Math.PI*.49;
-  if(flyMode){const P=plat();toast(P==='pad'?'Flying. Look where you want to go and push forward; A climbs, B sinks':P==='touch'?'Flying. Look where you want to go and push the stick; climb and sink buttons':'Flying. Look where you want to go and walk forward; Space climbs, Z sinks',4.5)}
-  else{airborne=true;vy=0;keys.KeyZ=false;toast('Gliding back to earth',3)}}
+  if(flyMode){const P=plat();toast(P==='pad'?'Flying. Hold A to go; left stick up dives, down climbs':P==='touch'?'Flying. Hold power to go; stick up dives, down climbs':'Flying. Hold Space to go; W dives, S climbs, A/D turn',4.5)}
+  else{airborne=true;vy=0;toast('Gliding back to earth',3)}}
 
 // ---------- time of day: a six-minute loop, the light (and its shadows) moving with it ----------
 const DAY_LEN=360; let dayT=.105;
@@ -1328,6 +1335,16 @@ function seedFly(f){
     f.home.set(giant.x+lx*cy+lz*sy,giant.z-lx*sy+lz*cy); f.base=.3+Math.random()*3.5}
   else{const a=Math.random()*6.28,r=4+Math.random()*28;f.home.set(crab.position.x+Math.cos(a)*r,crab.position.z+Math.sin(a)*r);f.base=.25+Math.random()*1.4}
 }
+const BF_N=12, bfPos=new Float32Array(6*BF_N*3), bfCol=new Float32Array(6*BF_N*3), bfSeed=Array.from({length:6*BF_N},()=>({a:Math.random()*6.28,r:1.2+Math.random()*2.4,sp:.4+Math.random()*.7,ph:Math.random()*9,base:.15+Math.random()*1.3,blink:Math.random()*9}));
+const bflies=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({map:glowTex,size:1.25,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+bflies.geometry.setAttribute('position',new THREE.BufferAttribute(bfPos,3)); bflies.geometry.setAttribute('color',new THREE.BufferAttribute(bfCol,3)); bflies.frustumCulled=false; scene.add(bflies);
+function updateBisonFlies(t){let i=0;
+  for(const b of buffalo){if(b.k>1)continue;const live=b.alive&&!b.done,bx=b.g.position.x,bz=b.g.position.z;
+    for(let k=0;k<BF_N&&i<6*BF_N;k++,i++){const f=bfSeed[i],a=f.a+t*f.sp*.5,x=bx+Math.cos(a)*f.r+Math.sin(t*f.sp+f.ph)*.5,z=bz+Math.sin(a)*f.r;
+      bfPos[i*3]=x;bfPos[i*3+1]=H(x,z)+f.base+Math.sin(t*.9+f.ph)*.3;bfPos[i*3+2]=z;
+      const bl=live?.25+.75*Math.max(0,Math.sin(t*1.9+f.blink))**2:0;bfCol[i*3]=1*bl;bfCol[i*3+1]=.95*bl;bfCol[i*3+2]=.35*bl}}
+  for(;i<6*BF_N;i++){bfCol[i*3]=bfCol[i*3+1]=bfCol[i*3+2]=0}
+  bflies.geometry.attributes.position.needsUpdate=true;bflies.geometry.attributes.color.needsUpdate=true}
 function updateFlies(dt,t){
   if(flies.material.opacity<=0)return;
   ff.forEach((f,i)=>{
@@ -1435,18 +1452,18 @@ controls.addEventListener('start',()=>{camUser=true});
 controls.addEventListener('end',()=>{camUser=false;camLast=clock.elapsedTime;camBase=THREE.MathUtils.clamp(camera.position.distanceTo(controls.target)/camMode(),3.5,30)});
 function updateCamera(dt,T,moving,nightAmt){
   const sy=Math.sin(crab.rotation.y),cy=Math.cos(crab.rotation.y);
-  camLook+=((moving&&!flyMode?2.2:0)-camLook)*Math.min(1,dt*1.5);
-  controls.target.set(crab.position.x+sy*camLook,crab.position.y+1.7+nightAmt*1.2,crab.position.z+cy*camLook);
+  camLook+=((moving?(flyMode?4:2.2):0)-camLook)*Math.min(1,dt*1.5);
+  controls.target.set(crab.position.x+sy*camLook,crab.position.y+1.7+(flyMode?0:1.4)+nightAmt*.5,crab.position.z+cy*camLook);
   if(grabCamT>0&&!flyMode&&!paintMode){ // side-on view of the pincers at work, from whichever side the camera's already on
     grabCamT-=dt; const rx=-cy, rz=sy, side=Math.sign((camera.position.x-crab.position.x)*rx+(camera.position.z-crab.position.z)*rz)||1;
     _off.set(crab.position.x+rx*side*5.6+sy*2.6,crab.position.y+2.4,crab.position.z+rz*side*5.6+cy*2.6);
     camera.position.lerp(_off,1-Math.exp(-dt*4.5)); controls.target.set(crab.position.x+sy*1.3,crab.position.y+.9,crab.position.z+cy*1.3);
     if(grabCamT<=0)camLast=T-1.4}
-  else if(follow&&!camUser&&T-camLast>2.2&&!flyMode){
+  else if(follow&&!camUser&&T-camLast>2.2){
     _off.copy(camera.position).sub(controls.target); _sph.setFromVector3(_off);
     if(moving){let dth=(crab.rotation.y+Math.PI)-_sph.theta; dth=Math.atan2(Math.sin(dth),Math.cos(dth)); _sph.theta+=dth*Math.min(1,dt*(flyMode?2.4:1.4))}
     camDiveLift+=((flyMode?THREE.MathUtils.clamp(-flyVy/14,-1,1)*.18:0)-camDiveLift)*Math.min(1,dt*2);
-    const wantPhi=(flyMode?1.2:crab.position.y-H(crab.position.x,crab.position.z)>2.5?1.18:1.33)*(1-nightAmt)+1.44*nightAmt-camDiveLift;
+    const wantPhi=(flyMode?1.2:crab.position.y-H(crab.position.x,crab.position.z)>2.5?1.18:1.43)*(1-nightAmt)+1.44*nightAmt-camDiveLift;
     _sph.phi+=(wantPhi-_sph.phi)*Math.min(1,dt*.9);
     _sph.radius+=(camBase*camMode()-_sph.radius)*Math.min(1,dt*1.2);
     _sph.radius+=Math.sin(T*.7)*.004;                       // a gentle float
@@ -1618,23 +1635,23 @@ renderer.setAnimationLoop(()=>{
   const hungry=meat<20, starving=meat<=0;
   const run=(keys.ShiftLeft||keys.ShiftRight)&&(flyMode||!hungry);
   if(flyMode){
-    // flying as in the Heidelberg game: forward goes where you're looking, pitch included; Space climbs, Z sinks; Shift fast.
-    // (third person: the look pitch is the camera's, lifted 0.3 so the usual over-the-shoulder view flies level)
-    camera.getWorldDirection(_fd); const pitch=THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(_fd.y,-1,1))+.3,-1.2,1.1);
-    // A/D (or the touch stick) turn the view and the crab with it; a controller's left stick slides sideways as in Heidelberg
-    const steer=padStick.mag>0?0:t; if(steer){_off.copy(camera.position).sub(controls.target);_sph.setFromVector3(_off);_sph.theta+=steer*1.8*dt;_off.setFromSpherical(_sph);camera.position.copy(controls.target).add(_off);camera.lookAt(controls.target);camera.getWorldDirection(_fd)}
-    const hl=Math.hypot(_fd.x,_fd.z)||1, fx=_fd.x/hl, fz=_fd.z/hl, rX=-fz, rZ=fx, mz=f, mx=padStick.mag>0?-t:0;
-    const mag=padStick.mag>0?padStick.mag:Math.min(1,Math.hypot(mx,mz)), fs=(run?70:28)*Math.min(1,mag), cp=Math.cos(pitch);
-    crab.position.x+=(fx*mz*cp+rX*mx)*fs*dt; crab.position.z+=(fz*mz*cp+rZ*mx)*fs*dt; crab.position.y+=Math.sin(pitch)*mz*fs*dt;
-    const up=keys.Space?1:0, down=keys.KeyZ?1:0, vs=(run?40:16); crab.position.y+=(up-down)*vs*dt; vy=0;
+    // arcade flight: W/Up tips the nose down, S/Down tips it up, A/D turn, Space is power (Shift for more), let go of Space to brake
+    const boost=run, power=keys.Space, maxF=boost?46:24;
+    flyYaw+=(t*(2.1-Math.min(1,flyV/46)*.8)-flyYaw)*Math.min(1,dt*5); crab.rotation.y+=flyYaw*dt;
+    if(f!==0)flyP=THREE.MathUtils.clamp(flyP-f*1.5*dt,-1.25,1.1); else flyP*=1-Math.min(1,dt*.9);   // eases back to level
+    if(power)flyV+=(maxF-flyV)*Math.min(1,dt*(boost?1.5:1.0)); else flyV=Math.max(0,flyV-flyV*2.4*dt-1.5*dt);
+    flyV=THREE.MathUtils.clamp(flyV-Math.sin(flyP)*9*dt,0,64);          // diving picks up speed, climbing bleeds it
+    const cp=Math.cos(flyP); fwd.set(Math.sin(crab.rotation.y)*cp,Math.sin(flyP),Math.cos(crab.rotation.y)*cp);
+    flyVy=fwd.y*flyV;
+    crab.position.addScaledVector(fwd,flyV*dt);
+    if(flyV<3)crab.position.y+=Math.sin(T*2.4)*.45*dt;                    // hover bob when nearly stopped
     const lim=SIZE*.45; crab.position.x=THREE.MathUtils.clamp(crab.position.x,-lim,lim); crab.position.z=THREE.MathUtils.clamp(crab.position.z,-lim,lim);
-    const fl=floorAt(crab.position.x,crab.position.z,crab.position.y)+.3;   // between the ground (or the giant's back) and 450 m up
-    crab.position.y=THREE.MathUtils.clamp(crab.position.y,fl,fl+450);
-    const moving=Math.abs(mz)+Math.abs(mx)>.05; flyV=moving?fs:0; flyVy=Math.sin(pitch)*mz*fs+(up-down)*vs;
-    if(moving){const dx=fx*mz*cp+rX*mx,dz=fz*mz*cp+rZ*mx;let d=Math.atan2(dx,dz)-crab.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));crab.rotation.y+=d*Math.min(1,dt*6)}
-    if(mixer&&!reaching)fadeTo('walk',moving?3+flyV*.25:2.5);
-    if(crab.userData.tilt){_e.set(moving?-pitch*Math.sign(mz||1)*.6:0,0,0);_q.setFromEuler(_e);crab.userData.tilt.quaternion.slerp(_q,Math.min(1,dt*4))}
-    const fv=34+Math.min(1,flyV/70)*(run?12:6); if(Math.abs(camera.fov-fv)>.05){camera.fov+=(fv-camera.fov)*Math.min(1,dt*2.5);camera.updateProjectionMatrix()}
+    const fl=floorAt(crab.position.x,crab.position.z,crab.position.y)+.3;   // skim the grass, or the giant's back
+    if(crab.position.y<fl){crab.position.y=fl;if(flyP<0)flyP*=1-Math.min(1,dt*6)}
+    crab.position.y=Math.min(crab.position.y,fl+180);
+    if(mixer&&!reaching)fadeTo('walk',3+Math.abs(flyV)*.35);
+    if(crab.userData.tilt){_e.set(-flyP*.8,0,THREE.MathUtils.clamp(-flyYaw*.32,-.6,.6));_q.setFromEuler(_e);crab.userData.tilt.quaternion.slerp(_q,Math.min(1,dt*4))}
+    const fv=34+Math.min(1,flyV/46)*(boost?12:6); if(Math.abs(camera.fov-fv)>.05){camera.fov+=(fv-camera.fov)*Math.min(1,dt*2.5);camera.updateProjectionMatrix()}
   }else{
     if(mixer&&!reaching){
       const slow=starving?.35:hungry?.6:1, ts=(run?7.2:3.84)*slow, boost=airborne?2.3:1;
@@ -1669,7 +1686,7 @@ renderer.setAnimationLoop(()=>{
   stepWorld(dt);
   sun.position.copy(crab.position).addScaledVector(lightDir,260); sun.target.position.copy(crab.position);
   windU.value=T;
-  if(mixer)mixer.update(dt); updateBlink(dt); updateCrumbs(dt); updateBirds(dt,T); updateFlies(dt,T);
+  if(mixer)mixer.update(dt); updateBlink(dt); updateCrumbs(dt); updateBirds(dt,T); updateFlies(dt,T); updateBisonFlies(T);
   updateSound(dt); updateBubbles();
   if(paintMode)updatePaintCam(); else controls.update(); composer.render();
   if(paintReq){paintReq=false;capturePainting()}
