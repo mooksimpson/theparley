@@ -113,9 +113,9 @@ body.pad #label .k{display:block}
 <div id="label">
   <h1 id="lTitle" role="button" tabindex="0" aria-expanded="true" title="Show or hide the instructions">The Parlay<small>help</small></h1>
   <p class="intro">Mook Simpson. A MouseCrab at large in the painting's prairie.</p>
-  <div class="meter" id="meter"><span>Meat-o-Meter</span><i><b id="meatbar"></b></i></div>
+  <div class="meter" id="meter" title="Show or hide the instructions" style="cursor:pointer"><span>Meat-o-Meter</span><i><b id="meatbar"></b></i></div>
   <p id="bstat" class="intro"></p>
-  <p class="k intro"><span class="kbk">W / S walk &middot; A / D turn &middot; Shift scuttle &middot; G grab and bite &middot; Space jump, again to glide &middot; F fly (hold Space to go, W nose down, S nose up, A/D turn, Shift fast) &middot; V auto camera on/off &middot; P paint scene &middot; M sound &middot; N music &middot; [ ] time dial &middot; drag to look, scroll to zoom</span><span class="padk">Left stick walk and turn &middot; right stick look &middot; A jump, again in the air to glide &middot; X grab and bite &middot; LB, RB, LT, RT or left stick click scuttle &middot; Y fly (hold A to go, left stick up dives, down climbs, Y again to land) &middot; View paint scene &middot; right stick click auto camera &middot; Start hide this help &middot; D-pad moves between the on-screen buttons, A presses the highlighted one &middot; B closes a card</span></p>
+  <p class="k intro"><span class="kbk">W / S walk &middot; A / D turn &middot; Shift scuttle &middot; G grab and bite &middot; Space jump, again to glide &middot; F fly (hold Space to go, W nose down, S nose up, A/D turn, Shift fast) &middot; V auto camera on/off &middot; P paint scene &middot; M sound &middot; N music &middot; drag to look, scroll to zoom</span><span class="padk">Left stick walk and turn &middot; right stick look &middot; A jump, again in the air to glide &middot; X grab and bite &middot; LB, RB, LT, RT or left stick click scuttle &middot; Y fly (hold A to go, left stick up dives, down climbs, Y again to land) &middot; View paint scene &middot; right stick click auto camera &middot; Start hide this help &middot; D-pad moves between the on-screen buttons, A presses the highlighted one &middot; B closes a card</span></p>
 </div>
 <style>
 .meter{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:600}
@@ -177,7 +177,7 @@ body.ending .bubble,body.ending #prompt{display:none}
   <button class="grb" data-k="KeyG" aria-label="Grab and bite">grab</button>
   <button class="fly" id="bFly" data-act="fly" aria-label="Fly or land">Fly</button>
 </div>
-<div id="tools"><div id="tdial" title="Turn left to run time backwards, right to speed it up. Double-click for normal speed. [ and ] step it"><span>Time</span><div id="knob" role="slider" tabindex="0" aria-label="Time speed" aria-valuemin="-8" aria-valuemax="16" aria-valuenow="1"><div id="knobFace"><i></i></div></div><b id="tVal">&times;1</b></div><button id="bSnd" type="button">Sound on<kbd>M</kbd></button><button id="bMusic" type="button">Music on<kbd>N</kbd></button><button id="bPaint" type="button">Paint scene<kbd>P</kbd></button><button id="bGallery" type="button" hidden>Paintings (0)</button></div>
+<div id="tools"><div id="tdial" title="Turn left to run time backwards, right to speed it up. Drag to change it. Double-click for normal speed"><span>Time</span><div id="knob" role="slider" tabindex="-1" aria-label="Time speed" aria-valuemin="-8" aria-valuemax="16" aria-valuenow="1"><div id="knobFace"><i></i></div></div><b id="tVal">&times;1</b></div><button id="bSnd" type="button">Sound on<kbd>M</kbd></button><button id="bMusic" type="button">Music on<kbd>N</kbd></button><button id="bPaint" type="button">Paint scene<kbd>P</kbd></button><button id="bGallery" type="button" hidden>Paintings (0)</button></div>
 <section id="gallery" hidden aria-label="Paintings">
   <div class="galHead"><h3>Paintings from the prairie</h3><button type="button" id="galClose">Close</button></div>
   <p>Kept until you close the page. Open one, then right-click or long-press it to save a copy.</p>
@@ -276,15 +276,15 @@ function prairieD(x,z){
   h*=.25+.75*sstep(10,60,r);
   const vary=.75+.5*fbm(lat*.012+3,1.7);
   // our hill, then a valley, then the next hill where the herd stands
-  h+=(-5.5*Math.exp(-(((d-40)/22)**2))+10*sstep(48,112,d)+8*sstep(170,280,d)*fbm(x*.02,z*.02))*vary*sstep(-30,20,d);
+  h+=(-3*Math.exp(-(((d-40)/26)**2))+10*sstep(48,112,d)+8*sstep(170,280,d)*fbm(x*.02,z*.02))*vary*sstep(-30,20,d);
   h+=8*Math.exp(-((r/55)**2));
   return h;
 }
-// the giant bison's hill: about five minutes' walk, at the far end of the cliff track
-const GIANT=new THREE.Vector2(...unwarp(MA.x+MU.x*282-MN.x*62, MA.y+MU.y*282-MN.y*62));
+// the giant bison's hill, out past the cliff track
+const GIANT=new THREE.Vector2(...unwarp(MA.x+MU.x*282-MN.x*62, MA.y+MU.y*282-MN.y*62)).multiplyScalar(.7);   // 30% closer to where you start
 // a broad flat-topped plateau, so the giant's hooves all sit on level ground
 const G0=prairie(GIANT.x,GIANT.y)+mesa(GIANT.x,GIANT.y);
-const H=(x,z)=>{const k=1-sstep(34,78,Math.hypot(x-GIANT.x,z-GIANT.y)); return (prairie(x,z)+mesa(x,z))*(1-k)+(G0+12)*k};
+const H=(x,z)=>{const k=1-sstep(30,95,Math.hypot(x-GIANT.x,z-GIANT.y)); return (prairie(x,z)+mesa(x,z))*(1-k)+(G0+4)*k};   // low and gently sloped, so the walk up isn't a wall
 
 const SIZE=640,SEG=300;
 const tg=new THREE.PlaneGeometry(SIZE,SIZE,SEG,SEG); tg.rotateX(-Math.PI/2);
@@ -1262,7 +1262,7 @@ function pollPad(dt){const gps=navigator.getGamepads?navigator.getGamepads():[];
     _sph.phi=Math.max(Math.PI/2-1.2,Math.min(Math.PI*.49,_sph.phi-pr));
     _off.setFromSpherical(_sph);camera.position.copy(controls.target).add(_off);camLast=clock.elapsedTime}}
 {const lt=document.getElementById('lTitle'),lb=document.getElementById('label');const tg=()=>{lb.classList.toggle('mini');lt.setAttribute('aria-expanded',!lb.classList.contains('mini'))};
- lt.addEventListener('click',tg);lt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();tg()}})}
+ lt.addEventListener('click',tg); document.getElementById('meter').addEventListener('click',tg);lt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();tg()}})}
 function feed(n){meat=Math.min(100,meat+n)}
 function drawMeter(){const e=document.getElementById('meatbar');if(e)e.style.width=meat.toFixed(1)+'%';
   const m=document.getElementById('meter');if(m)m.classList.toggle('low',meat<20)}
@@ -1605,12 +1605,9 @@ function setTime(i){tIdx=Math.max(0,Math.min(TIME_K.length-1,i)); $('knobFace').
  kn.addEventListener('pointermove',e=>{if(!drag)return;if(!moved&&Math.hypot(e.clientX-dx0,e.clientY-dy0)<8)return;moved=true;pick(e)});
  kn.addEventListener('pointerup',()=>{drag=false;kn.style.cursor='grab';kn.blur()});
  kn.addEventListener('dblclick',()=>setTime(5));
- kn.addEventListener('wheel',e=>{e.preventDefault();setTime(tIdx+(e.deltaY<0?1:-1))},{passive:false});
- // arrow keys only when the knob was reached with Tab, so walking with the arrows never touches the time
- kn.addEventListener('keydown',e=>{if(!kn.matches(':focus-visible'))return;if(e.key==='ArrowRight'||e.key==='ArrowUp'){setTime(tIdx+1);e.preventDefault();e.stopPropagation()}if(e.key==='ArrowLeft'||e.key==='ArrowDown'){setTime(tIdx-1);e.preventDefault();e.stopPropagation()}});
+ // (no wheel or keyboard control: the time only changes when you drag the knob on purpose)
  setTime(5)}
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&e.detail>0)b.blur()},true);
-addEventListener('keydown',e=>{if(e.code==='BracketLeft')setTime(tIdx-1);if(e.code==='BracketRight')setTime(tIdx+1)});
 const _bi=x=>x===giant?-2:x?buffalo.indexOf(x):-1;
 function snap(){
   if(!gSnapCache||gSnapCache.eaten!==gEaten){const v=new Float32Array(GB_MAX*4);gBites.v.forEach((q,i)=>q.toArray(v,i*4));gSnapCache={eaten:gEaten,n:gN.value,v,done:giantDone}}
