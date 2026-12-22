@@ -115,7 +115,7 @@ body.pad #label .k{display:block}
   <p class="intro">Mook Simpson. A MouseCrab at large in the painting's prairie.</p>
   <div class="meter" id="meter"><span>Meat-o-Meter</span><i><b id="meatbar"></b></i></div>
   <p id="bstat" class="intro"></p>
-  <p class="k intro"><span class="kbk">W / S walk &middot; A / D turn &middot; Shift scuttle &middot; G grab and bite &middot; Space jump, again to glide &middot; F fly (hold Space to go, W nose down, S nose up, A/D turn, Shift fast) &middot; V auto camera on/off &middot; P paint scene &middot; M sound &middot; [ ] time dial &middot; drag to look, scroll to zoom</span><span class="padk">Left stick walk and turn &middot; right stick look &middot; A jump, again in the air to glide &middot; X grab and bite &middot; LB, RB, LT, RT or left stick click scuttle &middot; Y fly (hold A to go, left stick up dives, down climbs, Y again to land) &middot; View paint scene &middot; right stick click auto camera &middot; Start hide this help &middot; D-pad moves between the on-screen buttons, A presses the highlighted one &middot; B closes a card</span></p>
+  <p class="k intro"><span class="kbk">W / S walk &middot; A / D turn &middot; Shift scuttle &middot; G grab and bite &middot; Space jump, again to glide &middot; F fly (hold Space to go, W nose down, S nose up, A/D turn, Shift fast) &middot; V auto camera on/off &middot; P paint scene &middot; M sound &middot; N music &middot; [ ] time dial &middot; drag to look, scroll to zoom</span><span class="padk">Left stick walk and turn &middot; right stick look &middot; A jump, again in the air to glide &middot; X grab and bite &middot; LB, RB, LT, RT or left stick click scuttle &middot; Y fly (hold A to go, left stick up dives, down climbs, Y again to land) &middot; View paint scene &middot; right stick click auto camera &middot; Start hide this help &middot; D-pad moves between the on-screen buttons, A presses the highlighted one &middot; B closes a card</span></p>
 </div>
 <style>
 .meter{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:600}
@@ -177,7 +177,7 @@ body.ending .bubble,body.ending #prompt{display:none}
   <button class="grb" data-k="KeyG" aria-label="Grab and bite">grab</button>
   <button class="fly" id="bFly" data-act="fly" aria-label="Fly or land">Fly</button>
 </div>
-<div id="tools"><div id="tdial" title="Turn left to run time backwards, right to speed it up. Double-click for normal speed. [ and ] step it"><span>Time</span><div id="knob" role="slider" tabindex="0" aria-label="Time speed" aria-valuemin="-8" aria-valuemax="16" aria-valuenow="1"><div id="knobFace"><i></i></div></div><b id="tVal">&times;1</b></div><button id="bSnd" type="button">Sound on<kbd>M</kbd></button><button id="bPaint" type="button">Paint scene<kbd>P</kbd></button><button id="bGallery" type="button" hidden>Paintings (0)</button></div>
+<div id="tools"><div id="tdial" title="Turn left to run time backwards, right to speed it up. Double-click for normal speed. [ and ] step it"><span>Time</span><div id="knob" role="slider" tabindex="0" aria-label="Time speed" aria-valuemin="-8" aria-valuemax="16" aria-valuenow="1"><div id="knobFace"><i></i></div></div><b id="tVal">&times;1</b></div><button id="bSnd" type="button">Sound on<kbd>M</kbd></button><button id="bMusic" type="button">Music on<kbd>N</kbd></button><button id="bPaint" type="button">Paint scene<kbd>P</kbd></button><button id="bGallery" type="button" hidden>Paintings (0)</button></div>
 <section id="gallery" hidden aria-label="Paintings">
   <div class="galHead"><h3>Paintings from the prairie</h3><button type="button" id="galClose">Close</button></div>
   <p>Kept until you close the page. Open one, then right-click or long-press it to save a copy.</p>
@@ -981,7 +981,7 @@ controls.target.copy(crab.position).add(lookOff); controls.update();
 const last=crab.position.clone();
 
 // ---------- input ----------
-addEventListener('keydown',e=>{if(e.repeat){keys[e.code]=true;if(e.code==='Space')e.preventDefault();return}keys[e.code]=true; if(e.code==='KeyG')reach(); if(e.code==='Space'){e.preventDefault();if(!flyMode&&!paintMode)jump()} if(e.code==='KeyF')toggleFly(); if(e.code==='KeyP')paintScene(); if(e.code==='KeyM')toggleSound(); if(e.code==='KeyV'){follow=!follow;setStat(follow?'Auto camera on.':'Auto camera off: drag to look.')}});
+addEventListener('keydown',e=>{if(e.repeat){keys[e.code]=true;if(e.code==='Space')e.preventDefault();return}keys[e.code]=true; if(e.code==='KeyG')reach(); if(e.code==='Space'){e.preventDefault();if(!flyMode&&!paintMode)jump()} if(e.code==='KeyF')toggleFly(); if(e.code==='KeyP')paintScene(); if(e.code==='KeyM')toggleSound(); if(e.code==='KeyN')toggleMusic(); if(e.code==='KeyV'){follow=!follow;setStat(follow?'Auto camera on.':'Auto camera off: drag to look.')}});
 addEventListener('keyup',e=>{keys[e.code]=false});
 // touch: a thumbstick on the left for W/A/S/D; on the right, jump/power, boost, grab, and fly/land
 document.querySelectorAll('#rpad button').forEach(b=>{
@@ -1515,9 +1515,16 @@ const ABUF={}, AC=listener.context; let soundOn=true, audioStarted=false;
 [['wind','aWind'],['hop','aHop'],['bird','aBird'],['bellow','aBellow'],['huff','aHuff'],['chew','aChew']].forEach(([k,id])=>{
   const raw=document.getElementById(id).textContent.trim(), u=Uint8Array.from(atob(raw),c=>c.charCodeAt(0));
   AC.decodeAudioData(u.buffer).then(b=>{ABUF[k]=b}).catch(()=>{})});
-function startAudio(){AC.resume(); audioStarted=true}
+function startAudio(){AC.resume(); audioStarted=true; if(typeof startMusic==='function'&&music.paused)startMusic()}
 addEventListener('pointerdown',startAudio); addEventListener('keydown',startAudio);
-function toggleSound(){soundOn=!soundOn; listener.setMasterVolume(soundOn?1:0); $('bSnd').firstChild.nodeValue=soundOn?'Sound on':'Sound off'; startAudio()}
+// background music: its own file beside the page, streamed, looping; on by default, remembered per browser
+const music=new Audio('music.mp3'); music.loop=true; music.preload='auto'; music.volume=.32;
+let musicOn=(()=>{try{return localStorage.getItem('parlayMusic')!=='off'}catch(e){return true}})();
+function startMusic(){if(musicOn&&soundOn&&audioStarted){const p=music.play();if(p&&p.catch)p.catch(()=>{})}}
+function setMusicLabel(){$('bMusic').firstChild.nodeValue=musicOn?'Music on':'Music off'}
+function toggleMusic(){musicOn=!musicOn;try{localStorage.setItem('parlayMusic',musicOn?'on':'off')}catch(e){}setMusicLabel();if(musicOn)startMusic();else music.pause()}
+$('bMusic').onclick=toggleMusic; setMusicLabel();
+function toggleSound(){soundOn=!soundOn; listener.setMasterVolume(soundOn?1:0); if(soundOn)startMusic();else music.pause(); $('bSnd').firstChild.nodeValue=soundOn?'Sound on':'Sound off'; startAudio()}
 $('bSnd').onclick=toggleSound;
 function posAudio(ref,roll){const a=new THREE.PositionalAudio(listener);a.setRefDistance(ref);a.setRolloffFactor(roll);a.setDistanceModel('inverse');a.gain.gain.value=0;return a}
 function playSeg(a,buf,off,dur,vol,rate){if(!buf)return;if(a.isPlaying)a.stop();a.setBuffer(buf);a.setLoop(false);a.offset=off;a.duration=dur;a.setPlaybackRate(rate);
@@ -1535,10 +1542,10 @@ function updateSound(dt){
   for(const h of hops){if(!ABUF.hop)break;
     if(!h.seeded||h.o.position.distanceTo(crab.position)>30){const a=Math.random()*6.28,r=5+Math.random()*17,x=crab.position.x+Math.cos(a)*r,z=crab.position.z+Math.sin(a)*r;h.o.position.set(x,H(x,z)+.3,z);h.seeded=true}
     if(!h.a.isPlaying){h.a.setBuffer(ABUF.hop);h.a.setLoop(true);h.a.offset=Math.random()*20;h.a.setPlaybackRate(.9+Math.random()*.22);h.a.play()}
-    h.a.gain.gain.setTargetAtTime(.75*day,AC.currentTime,.4)}
+    h.a.gain.gain.setTargetAtTime(.375*day,AC.currentTime,.4)}
   for(const n of nbirds){n.tm-=dt;if(n.tm>0||!ABUF.bird)continue;n.tm=14+Math.random()*28;if(night<.3)continue;
     const a=Math.random()*6.28,r=25+Math.random()*45,x=crab.position.x+Math.cos(a)*r,z=crab.position.z+Math.sin(a)*r;n.o.position.set(x,H(x,z)+2+Math.random()*4,z);
-    playSeg(n.a,ABUF.bird,Math.random()*15,4.5+Math.random()*2.5,.9*night,.95+Math.random()*.1)}
+    playSeg(n.a,ABUF.bird,Math.random()*15,4.5+Math.random()*2.5,.45*night,.95+Math.random()*.1)}
   for(const s of bisonSnd){s.tm-=dt;if(s.tm>0)continue;
     if(!s.b.alive||(s.big&&giantDone)||(!s.big&&s.b.done)){if(s.a.isPlaying)s.a.stop();s.tm=1e9;continue}
     if(s.big){if(Math.random()<.72){playSeg(s.a,ABUF.huff,0,3.6,2.4,.55+Math.random()*.12);s.tm=4+Math.random()*5}else{playSeg(s.a,ABUF.bellow,Math.random()*24,5+Math.random()*2,2.2,.62+Math.random()*.08);s.tm=8+Math.random()*10}}
